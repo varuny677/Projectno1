@@ -1,0 +1,11 @@
+/* Material UI (see src/theme.ts) owns global styles via CssBaseline.
+   This file only guarantees a warm paper backdrop before fonts/CSS load. */
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background-color: #f5f1e8;
+}
