@@ -10,6 +10,7 @@ import {
   Button,
   FormControl,
   InputLabel,
+  LinearProgress,
   MenuItem,
   Select,
   Stack,
@@ -19,7 +20,7 @@ import {
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { AppHeader } from '../components/AppHeader'
-import { EmptyState, MonoLabel, PageFooter, Stamp } from '../components/ui'
+import { EmptyState, MonoLabel, PageFooter, Panel, Stamp } from '../components/ui'
 import { VoiceInterviewDialog } from '../components/VoiceInterviewDialog'
 import { useAuth } from '../context/AuthContext'
 import { fetchAssessments, submitAssessment } from '../lib/api'
@@ -91,6 +92,7 @@ export function SmeDashboard() {
   const currentQuestion = selected?.questions[activeQuestionIndex]
   const allAnswered = totalQuestions > 0 && answeredCount === totalQuestions
   const openCount = assessments.filter((assessment) => !assessment.submittedByMe).length
+  const progressPercent = Math.round((answeredCount / Math.max(1, totalQuestions)) * 100)
 
   function selectAssessment(id: string) {
     setSelectedId(id)
@@ -167,14 +169,15 @@ export function SmeDashboard() {
       boxSizing: 'border-box' as const,
       cursor: 'pointer',
       border: '1px solid',
-      borderColor: checked ? 'text.primary' : 'divider',
-      bgcolor: checked ? 'text.primary' : 'background.paper',
-      color: checked ? 'background.paper' : 'text.primary',
+      borderColor: checked ? colors.spruce : colors.border,
+      bgcolor: checked ? colors.spruceSoft : '#ffffff',
+      color: checked ? colors.spruceDeep : 'text.primary',
+      borderRadius: '6px',
       transition: 'border-color 120ms ease, background-color 120ms ease',
-      '&:hover': { borderColor: 'text.primary' },
+      '&:hover': { borderColor: checked ? colors.spruce : '#b6bdc0' },
       '&:focus-visible': {
         outline: '2px solid',
-        outlineColor: 'primary.main',
+        outlineColor: colors.spruceBright,
         outlineOffset: 2,
       },
     })
@@ -194,7 +197,7 @@ export function SmeDashboard() {
                 sx={{
                   ...optionSx(checked),
                   px: 2,
-                  py: 1.25,
+                  py: 1.35,
                   display: 'flex',
                   alignItems: 'center',
                   gap: 1.5,
@@ -203,16 +206,21 @@ export function SmeDashboard() {
                 }}
               >
                 <Box
+                  aria-hidden
                   sx={{
-                    width: 28,
-                    height: 28,
+                    width: 26,
+                    height: 26,
                     flexShrink: 0,
                     display: 'grid',
                     placeItems: 'center',
+                    borderRadius: '4px',
                     border: '1px solid',
-                    borderColor: checked ? colors.paper : colors.rule,
+                    borderColor: checked ? colors.spruce : colors.border,
+                    bgcolor: checked ? colors.spruce : '#ffffff',
+                    color: checked ? '#ffffff' : colors.slate,
                     fontFamily: fonts.mono,
-                    fontSize: 10.5,
+                    fontSize: 11,
+                    fontWeight: 500,
                   }}
                 >
                   {String.fromCharCode(65 + optionIndex)}
@@ -220,17 +228,21 @@ export function SmeDashboard() {
                 <Typography sx={{ fontSize: 14, fontWeight: 500, flexGrow: 1, lineHeight: 1.4 }}>
                   {option}
                 </Typography>
-                <Box
-                  aria-hidden
-                  sx={{
-                    width: 12,
-                    height: 12,
-                    flexShrink: 0,
-                    border: '1px solid',
-                    borderColor: checked ? colors.paper : colors.ink,
-                    bgcolor: checked ? colors.paper : 'transparent',
-                  }}
-                />
+                {checked ? (
+                  <CheckCircleIcon sx={{ fontSize: 19, color: 'primary.main', flexShrink: 0 }} />
+                ) : (
+                  <Box
+                    aria-hidden
+                    sx={{
+                      width: 16,
+                      height: 16,
+                      flexShrink: 0,
+                      borderRadius: '50%',
+                      border: '1px solid',
+                      borderColor: colors.border,
+                    }}
+                  />
+                )}
               </Box>
             )
           })}
@@ -246,7 +258,7 @@ export function SmeDashboard() {
           sx={{
             display: 'grid',
             gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-            gap: { xs: 0.5, sm: 1 },
+            gap: { xs: 0.75, sm: 1 },
           }}
         >
           {likertShort.map((shortLabel, index) => {
@@ -262,20 +274,24 @@ export function SmeDashboard() {
                 onClick={() => answerQuestion(currentQuestion.id, value)}
                 sx={{
                   ...optionSx(checked),
-                  px: { xs: 0.25, sm: 0.5 },
-                  py: { xs: 1.25, sm: 1.5 },
+                  px: { xs: 0.25, sm: 0.75 },
+                  py: { xs: 1.35, sm: 1.6 },
                   width: '100%',
                   textAlign: 'center',
+                  bgcolor: checked ? colors.spruce : '#ffffff',
+                  color: checked ? '#ffffff' : 'text.primary',
+                  borderColor: checked ? colors.spruce : colors.border,
+                  '&:hover': { borderColor: checked ? colors.spruce : colors.spruceBright },
                 }}
               >
                 <Typography
                   component="span"
                   sx={{
                     display: 'block',
-                    fontFamily: fonts.serif,
-                    fontSize: { xs: 26, sm: 32 },
+                    fontSize: { xs: 22, sm: 26 },
+                    fontWeight: 500,
                     lineHeight: 1,
-                    color: checked ? colors.paper : colors.ink,
+                    color: checked ? '#ffffff' : colors.ink,
                   }}
                 >
                   {index + 1}
@@ -285,12 +301,11 @@ export function SmeDashboard() {
                   sx={{
                     display: 'block',
                     mt: 0.75,
-                    fontFamily: fonts.mono,
-                    fontSize: { xs: 7, sm: 8 },
+                    fontSize: { xs: 8.5, sm: 10 },
+                    fontWeight: 500,
                     lineHeight: 1.25,
-                    letterSpacing: '0.03em',
-                    textTransform: 'uppercase',
-                    color: checked ? 'rgba(251,247,237,0.66)' : 'text.secondary',
+                    letterSpacing: '0.01em',
+                    color: checked ? 'rgba(255,255,255,0.82)' : 'text.secondary',
                   }}
                 >
                   {shortLabel}
@@ -300,8 +315,8 @@ export function SmeDashboard() {
           })}
         </Box>
         <Stack direction="row" sx={{ justifyContent: 'space-between', mt: 1, gap: 1 }}>
-          <MonoLabel sx={{ fontSize: 8 }}>Strongly disagree</MonoLabel>
-          <MonoLabel sx={{ fontSize: 8, textAlign: 'right' }}>Strongly agree</MonoLabel>
+          <MonoLabel sx={{ fontSize: 9 }}>Strongly disagree</MonoLabel>
+          <MonoLabel sx={{ fontSize: 9, textAlign: 'right' }}>Strongly agree</MonoLabel>
         </Stack>
       </Box>
     )
@@ -318,38 +333,45 @@ export function SmeDashboard() {
           direction="row"
           sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2 }}
         >
-          <MonoLabel color="secondary.main">SME / Response portal</MonoLabel>
-          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-            <Box sx={{ width: 6, height: 6, bgcolor: colors.green }} />
-            <MonoLabel sx={{ fontSize: 9 }}>Private channel / on</MonoLabel>
+          <MonoLabel color="primary.main">SME response portal</MonoLabel>
+          <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
+            <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: colors.success }} />
+            <MonoLabel sx={{ fontSize: 10 }}>Private channel on</MonoLabel>
           </Stack>
         </Stack>
 
         <Box
           sx={{
-            mt: 2.5,
+            mt: 2,
             display: 'grid',
             gridTemplateColumns: { xs: '1fr', lg: '1.22fr 0.78fr' },
-            gap: { xs: 4, lg: 6 },
+            gap: { xs: 3.5, lg: 5 },
             alignItems: 'end',
           }}
         >
           <Box>
             <Typography
-              variant="h1"
-              sx={{ fontSize: { xs: 48, sm: 64, md: 78 }, lineHeight: 0.92, maxWidth: '13ch' }}
+              component="h1"
+              sx={{
+                fontSize: { xs: 36, sm: 44, md: 52 },
+                fontWeight: 300,
+                lineHeight: 1.05,
+                letterSpacing: '-0.03em',
+                maxWidth: '16ch',
+                color: colors.ink,
+              }}
             >
               Your experience,
               <br />
-              <Box component="span" sx={{ fontStyle: 'italic', color: 'primary.main' }}>
+              <Box component="span" sx={{ color: 'primary.main' }}>
                 on the record.
               </Box>
             </Typography>
             <Typography
               sx={{
-                mt: 3,
+                mt: 2.25,
                 maxWidth: '58ch',
-                fontSize: { xs: 15, md: 16.5 },
+                fontSize: { xs: 14.5, md: 15.5 },
                 lineHeight: 1.75,
                 color: 'text.secondary',
               }}
@@ -357,125 +379,111 @@ export function SmeDashboard() {
               Answer privately, from your own real cases. Nobody sees your individual responses —
               the differences between experts are exactly what the FDE needs to learn from.
             </Typography>
-            <Stack
-              direction="row"
-              spacing={{ xs: 2, md: 3 }}
-              sx={{ mt: 2.5, flexWrap: 'wrap', gap: 1 }}
-            >
-              <MonoLabel sx={{ fontSize: 8.5 }}>· Private / one voice</MonoLabel>
-              <MonoLabel sx={{ fontSize: 8.5 }}>· No group answer</MonoLabel>
-              <MonoLabel sx={{ fontSize: 8.5 }}>· About five minutes</MonoLabel>
+            <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: 'wrap', gap: 1 }}>
+              <Stamp label="Private · one voice" />
+              <Stamp label="No group answer" />
+              <Stamp label="About five minutes" />
             </Stack>
           </Box>
 
           {user ? (
-            <Box
-              sx={{
-                border: '1px solid',
-                borderColor: 'text.primary',
-                bgcolor: colors.paperDeep,
-                p: 2.5,
-              }}
-            >
+            <Panel sx={{ p: 2.5 }}>
               <Stack
                 direction="row"
                 sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2 }}
               >
-                <MonoLabel>Respondent / verified</MonoLabel>
+                <MonoLabel>Respondent</MonoLabel>
                 <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
-                  <Box sx={{ width: 5, height: 5, bgcolor: colors.green }} />
-                  <MonoLabel sx={{ fontSize: 8.5 }}>Active</MonoLabel>
+                  <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: colors.success }} />
+                  <MonoLabel sx={{ fontSize: 9.5, color: 'success.main' }}>Verified</MonoLabel>
                 </Stack>
               </Stack>
-              <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mt: 2 }}>
+              <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mt: 1.75 }}>
                 <Avatar
                   sx={{
                     width: 46,
                     height: 46,
-                    bgcolor: colors.vermilion,
-                    color: colors.paper,
-                    fontSize: 13,
+                    bgcolor: colors.spruceSoft,
+                    color: colors.spruceDeep,
+                    fontSize: 14,
+                    fontWeight: 600,
+                    border: '1px solid',
+                    borderColor: '#cbe5e9',
                   }}
                 >
                   {getInitials(user.name)}
                 </Avatar>
                 <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontWeight: 700, lineHeight: 1.25 }}>{user.name}</Typography>
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography sx={{ fontWeight: 600, lineHeight: 1.25 }}>{user.name}</Typography>
+                  <Typography sx={{ fontSize: 12.5, color: 'text.secondary' }}>
                     {user.title}
                   </Typography>
-                  <MonoLabel sx={{ fontSize: 8, mt: 0.5 }}>
+                  <MonoLabel sx={{ fontSize: 9, mt: 0.5 }}>
                     {user.yearsExperience !== null ? user.yearsExperience + ' yrs' : 'Years unset'}
                     {user.aiToolExperience ? ' · AI / ' + user.aiToolExperience : ''}
                   </MonoLabel>
                 </Box>
               </Stack>
-              <Box sx={{ mt: 2, pt: 1.5, borderTop: '1px dashed', borderColor: 'divider' }}>
-                <MonoLabel>Context, not judgement</MonoLabel>
+              <Box sx={{ mt: 2, pt: 1.75, borderTop: '1px solid', borderColor: 'divider' }}>
+                <MonoLabel>Your context</MonoLabel>
                 <Typography
-                  sx={{ mt: 0.5, fontSize: 11.5, lineHeight: 1.65, color: 'text.secondary' }}
+                  sx={{ mt: 0.5, fontSize: 12, lineHeight: 1.65, color: 'text.secondary' }}
                 >
                   Years in the field and AI familiarity only group your answers. They never rank
                   your expertise.
                 </Typography>
               </Box>
-            </Box>
+            </Panel>
           ) : null}
         </Box>
 
         {error ? (
-          <Alert severity="error" sx={{ mt: 4 }}>
+          <Alert severity="error" sx={{ mt: 3 }}>
             {error}
           </Alert>
         ) : null}
 
         <Box
           sx={{
-            mt: { xs: 4, md: 6 },
+            mt: { xs: 4, md: 5 },
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', lg: '0.78fr 1.22fr' },
-            gap: { xs: 3, lg: 4 },
+            gridTemplateColumns: { xs: '1fr', lg: '0.76fr 1.24fr' },
+            gap: { xs: 3, lg: 3.5 },
             alignItems: 'start',
           }}
         >
-          <Box
-            sx={{
-              border: '1px solid',
-              borderColor: 'divider',
-              bgcolor: 'background.paper',
-              position: { lg: 'sticky' },
-              top: { lg: 88 },
-            }}
-          >
+          <Panel sx={{ position: { lg: 'sticky' }, top: { lg: 88 } }}>
             <Box
               sx={{
-                px: 2,
+                px: 2.25,
                 py: 1.75,
                 borderBottom: '1px solid',
                 borderColor: 'divider',
-                bgcolor: colors.paperDeep,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: 2,
               }}
             >
-              <MonoLabel>Assignments / {assessments.length}</MonoLabel>
-              <MonoLabel>{openCount} open</MonoLabel>
+              <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                <Typography sx={{ fontSize: 14, fontWeight: 600, color: colors.ink }}>
+                  Assignments
+                </Typography>
+                <Stamp label={String(assessments.length)} />
+              </Stack>
+              <MonoLabel sx={{ fontSize: 9.5 }}>{openCount} open</MonoLabel>
             </Box>
 
             {isLoading ? (
-              <Box sx={{ px: 2, py: 4 }}>
+              <Box sx={{ px: 2.25, py: 4 }}>
                 <MonoLabel>Reading the board…</MonoLabel>
               </Box>
             ) : assessments.length === 0 ? (
               <Box sx={{ p: 2.5 }}>
-                <Typography sx={{ fontFamily: fonts.serif, fontSize: 26, lineHeight: 1.05 }}>
+                <Typography sx={{ fontSize: 20, fontWeight: 500, lineHeight: 1.25 }}>
                   The desk is clear.
                 </Typography>
-                <Typography
-                  sx={{ mt: 1, fontSize: 13.5, lineHeight: 1.7, color: 'text.secondary' }}
-                >
+                <Typography sx={{ mt: 1, fontSize: 13, lineHeight: 1.7, color: 'text.secondary' }}>
                   No published questionnaires yet. Check back shortly.
                 </Typography>
               </Box>
@@ -501,24 +509,25 @@ export function SmeDashboard() {
                         gap: 1.5,
                         alignItems: 'center',
                         width: '100%',
-                        px: 2,
-                        py: 1.9,
+                        px: 2.25,
+                        py: 1.75,
                         borderBottom: '1px solid',
                         borderColor: 'divider',
-                        bgcolor: isSelected ? 'text.primary' : 'transparent',
-                        color: isSelected ? 'background.paper' : 'text.primary',
-                        opacity: done ? 0.5 : 1,
-                        transition: 'background-color 120ms ease',
+                        bgcolor: isSelected ? colors.spruceSoft : 'transparent',
+                        boxShadow: isSelected ? 'inset 3px 0 0 ' + colors.spruce : 'none',
+                        color: 'text.primary',
+                        opacity: done ? 0.55 : 1,
+                        transition: 'background-color 120ms ease, box-shadow 120ms ease',
                         '&:hover': {
                           bgcolor: done
                             ? 'transparent'
                             : isSelected
-                              ? 'text.primary'
-                              : colors.paperDeep,
+                              ? colors.spruceSoft
+                              : colors.surfaceTint,
                         },
                         '&:focus-visible': {
                           outline: '2px solid',
-                          outlineColor: 'primary.main',
+                          outlineColor: colors.spruceBright,
                           outlineOffset: -2,
                         },
                       }}
@@ -526,9 +535,8 @@ export function SmeDashboard() {
                       <Typography
                         sx={{
                           fontFamily: fonts.mono,
-                          fontSize: 10,
-                          letterSpacing: '0.05em',
-                          color: isSelected ? 'rgba(251,247,237,0.55)' : 'text.secondary',
+                          fontSize: 11,
+                          color: isSelected ? colors.spruceDark : 'text.secondary',
                         }}
                       >
                         {pad(index + 1)}
@@ -536,9 +544,10 @@ export function SmeDashboard() {
                       <Box sx={{ minWidth: 0 }}>
                         <Typography
                           sx={{
-                            fontSize: 14.5,
-                            fontWeight: 600,
+                            fontSize: 14,
+                            fontWeight: isSelected ? 600 : 500,
                             lineHeight: 1.35,
+                            color: isSelected ? colors.spruceDeep : colors.ink,
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
@@ -548,12 +557,9 @@ export function SmeDashboard() {
                         </Typography>
                         <Typography
                           sx={{
-                            mt: 0.6,
-                            fontFamily: fonts.mono,
-                            fontSize: 8.5,
-                            letterSpacing: '0.05em',
-                            textTransform: 'uppercase',
-                            color: isSelected ? 'rgba(251,247,237,0.5)' : 'text.secondary',
+                            mt: 0.5,
+                            fontSize: 11.5,
+                            color: isSelected ? colors.spruceDark : 'text.secondary',
                           }}
                         >
                           {assessment.questionCount} questions · ~5 min
@@ -561,58 +567,70 @@ export function SmeDashboard() {
                       </Box>
                       <Stamp
                         label={done ? 'Lodged' : isSelected ? 'Open' : 'To do'}
-                        color={done ? 'success.main' : isSelected ? colors.paper : colors.cobalt}
+                        color={done ? 'success.main' : isSelected ? colors.spruce : undefined}
+                        solid={isSelected}
                       />
                     </Box>
                   )
                 })}
               </Box>
             )}
-            <Box sx={{ px: 2, py: 1.5, bgcolor: colors.paperDeep }}>
-              <MonoLabel sx={{ fontSize: 8, lineHeight: 1.6 }}>
-                A sheet closes after submission · You can answer each one once
-              </MonoLabel>
+            <Box sx={{ px: 2.25, py: 1.5, bgcolor: colors.surfaceSubtle }}>
+              <Typography sx={{ fontSize: 11.5, lineHeight: 1.6, color: 'text.secondary' }}>
+                A sheet closes after submission. Each one can be answered once.
+              </Typography>
             </Box>
-          </Box>
+          </Panel>
 
-          <Box
-            sx={{ border: '1px solid', borderColor: 'text.primary', bgcolor: 'background.paper' }}
-          >
+          <Panel>
             {!selected ? (
               receiptTitle ? (
-                <Box sx={{ p: { xs: 3, md: 5 } }}>
-                  <MonoLabel color="success.main">Submission receipt</MonoLabel>
-                  <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mt: 2 }}>
+                <Box sx={{ p: { xs: 3, md: 4.5 } }}>
+                  <Stack direction="row" spacing={1.75} sx={{ alignItems: 'center' }}>
                     <Box
                       sx={{
-                        width: 48,
-                        height: 48,
+                        width: 46,
+                        height: 46,
                         display: 'grid',
                         placeItems: 'center',
-                        border: '1px solid',
-                        borderColor: 'success.main',
+                        borderRadius: '50%',
+                        bgcolor: colors.successSoft,
                         color: 'success.main',
                         flexShrink: 0,
                       }}
                     >
                       <CheckCircleIcon />
                     </Box>
-                    <Typography
-                      sx={{ fontFamily: fonts.serif, fontSize: { xs: 34, md: 42 }, lineHeight: 1 }}
-                    >
-                      Response lodged.
-                    </Typography>
+                    <Box>
+                      <MonoLabel color="success.main">Submission receipt</MonoLabel>
+                      <Typography
+                        sx={{
+                          fontSize: { xs: 26, md: 30 },
+                          fontWeight: 500,
+                          lineHeight: 1.15,
+                          letterSpacing: '-0.01em',
+                        }}
+                      >
+                        Response lodged.
+                      </Typography>
+                    </Box>
                   </Stack>
                   <Typography
-                    sx={{ mt: 2.5, color: 'text.secondary', lineHeight: 1.75, maxWidth: '54ch' }}
+                    sx={{
+                      mt: 2.5,
+                      color: 'text.secondary',
+                      fontSize: 14,
+                      lineHeight: 1.75,
+                      maxWidth: '54ch',
+                    }}
                   >
                     Thank you. Your answers to <strong>{receiptTitle}</strong> were recorded
                     privately. Nobody sees your individual responses, and this sheet cannot be
                     submitted again.
                   </Typography>
-                  <Box sx={{ mt: 3, pt: 2, borderTop: '1px dashed', borderColor: 'divider' }}>
-                    <MonoLabel sx={{ fontSize: 8.5 }}>
-                      Receipt / private · no individual answers exposed
+                  <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+                    <MonoLabel sx={{ fontSize: 9.5 }}>
+                      Receipt · private, no individual answers exposed
                     </MonoLabel>
                   </Box>
                   <Button
@@ -629,7 +647,7 @@ export function SmeDashboard() {
                 </Box>
               ) : (
                 <EmptyState
-                  code={isLoading ? 'READING THE BOARD' : 'NO SHEET SELECTED'}
+                  code={isLoading ? 'Reading the board' : 'No sheet selected'}
                   title="Pick up an interview sheet."
                   traceSeed={4}
                 >
@@ -643,7 +661,7 @@ export function SmeDashboard() {
                 <Box
                   sx={{
                     p: { xs: 2.5, md: 3.5 },
-                    bgcolor: colors.paperDeep,
+                    bgcolor: colors.surfaceSubtle,
                     borderBottom: '1px solid',
                     borderColor: 'divider',
                   }}
@@ -652,25 +670,27 @@ export function SmeDashboard() {
                     direction="row"
                     sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2 }}
                   >
-                    <MonoLabel color="secondary.main">
+                    <MonoLabel color="primary.main">
                       Interview sheet / {pad(selectedIndex + 1)}
                     </MonoLabel>
-                    <MonoLabel sx={{ fontSize: 9 }}>Private · one submission</MonoLabel>
+                    <MonoLabel sx={{ fontSize: 9.5 }}>Private · one submission</MonoLabel>
                   </Stack>
                   <Typography
                     sx={{
-                      fontFamily: fonts.serif,
-                      fontSize: { xs: 30, md: 38 },
-                      lineHeight: 1.02,
-                      mt: 1.5,
-                      maxWidth: '24ch',
+                      fontSize: { xs: 25, md: 30 },
+                      fontWeight: 500,
+                      lineHeight: 1.15,
+                      letterSpacing: '-0.015em',
+                      mt: 1.25,
+                      maxWidth: '26ch',
+                      color: colors.ink,
                     }}
                   >
                     {selected.title}
                   </Typography>
                   <Typography
                     sx={{
-                      mt: 1.25,
+                      mt: 1,
                       fontSize: 13.5,
                       lineHeight: 1.7,
                       color: 'text.secondary',
@@ -681,7 +701,7 @@ export function SmeDashboard() {
                   </Typography>
                   <Stack
                     direction="row"
-                    spacing={1.25}
+                    spacing={1}
                     sx={{ mt: 2, alignItems: 'center', flexWrap: 'wrap', gap: 1 }}
                   >
                     <Stamp label={totalQuestions + ' questions'} />
@@ -702,18 +722,18 @@ export function SmeDashboard() {
                       direction="row"
                       sx={{ alignItems: 'baseline', justifyContent: 'space-between', mb: 0.75 }}
                     >
-                      <MonoLabel>
+                      <MonoLabel sx={{ fontSize: 10 }}>
                         {answeredCount} of {totalQuestions} answered
                       </MonoLabel>
-                      <MonoLabel>
-                        {Math.round((answeredCount / Math.max(1, totalQuestions)) * 100)}%
-                      </MonoLabel>
+                      <MonoLabel sx={{ fontSize: 10 }}>{progressPercent}%</MonoLabel>
                     </Stack>
+                    <LinearProgress variant="determinate" value={progressPercent} />
                     <Box
                       sx={{
                         display: 'grid',
                         gridTemplateColumns: 'repeat(' + Math.max(1, totalQuestions) + ', 1fr)',
                         gap: 0.5,
+                        mt: 1,
                       }}
                     >
                       {selected.questions.map((question, index) => {
@@ -725,27 +745,23 @@ export function SmeDashboard() {
                             component="button"
                             type="button"
                             aria-label={'Go to question ' + (index + 1)}
+                            aria-current={current ? 'true' : undefined}
                             onClick={() => setActiveQuestionIndex(index)}
                             sx={{
                               all: 'unset',
                               cursor: 'pointer',
-                              height: 9,
+                              height: 6,
+                              borderRadius: '3px',
                               bgcolor: answered
-                                ? 'primary.main'
+                                ? colors.spruce
                                 : current
-                                  ? 'secondary.main'
-                                  : 'transparent',
-                              border: '1px solid',
-                              borderColor: answered
-                                ? 'primary.main'
-                                : current
-                                  ? 'secondary.main'
-                                  : 'divider',
-                              transition: 'background-color 120ms ease, border-color 120ms ease',
-                              '&:hover': { borderColor: 'text.primary' },
+                                  ? colors.spruceSoft
+                                  : '#e7eaed',
+                              transition: 'background-color 120ms ease',
+                              '&:hover': { bgcolor: answered ? colors.spruceDark : '#c5cbd0' },
                               '&:focus-visible': {
                                 outline: '2px solid',
-                                outlineColor: 'primary.main',
+                                outlineColor: colors.spruceBright,
                                 outlineOffset: 2,
                               },
                             }}
@@ -763,7 +779,7 @@ export function SmeDashboard() {
                     borderColor: 'divider',
                   }}
                 >
-                  <MonoLabel>Context / not judgement</MonoLabel>
+                  <MonoLabel>Context, not judgement</MonoLabel>
                   <Box
                     sx={{
                       mt: 1.5,
@@ -775,13 +791,12 @@ export function SmeDashboard() {
                     <TextField
                       label="Years of experience in this field"
                       type="number"
-                      size="small"
                       slotProps={{ htmlInput: { min: 0, max: 60 } }}
                       value={yearsExperience}
                       onChange={(event) => setYearsExperience(event.target.value)}
                       required
                     />
-                    <FormControl fullWidth size="small">
+                    <FormControl fullWidth>
                       <InputLabel id="ai-experience-label">Experience with AI tools</InputLabel>
                       <Select
                         labelId="ai-experience-label"
@@ -806,25 +821,25 @@ export function SmeDashboard() {
                       direction="row"
                       sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2 }}
                     >
-                      <MonoLabel color="secondary.main">
+                      <MonoLabel color="primary.main">
                         Question {pad(activeQuestionIndex + 1)} / {pad(totalQuestions)}
                       </MonoLabel>
-                      <MonoLabel>
-                        {currentQuestion.type === 'mcq' ? 'Choose one' : 'Scale 1—5'}
-                      </MonoLabel>
+                      <Stamp label={currentQuestion.type === 'mcq' ? 'Choose one' : 'Scale 1–5'} />
                     </Stack>
                     <Typography
                       sx={{
-                        fontFamily: fonts.serif,
-                        fontSize: { xs: 28, md: 38 },
-                        lineHeight: 1.1,
-                        mt: 1.5,
-                        maxWidth: '25ch',
+                        fontSize: { xs: 20, md: 24 },
+                        fontWeight: 500,
+                        lineHeight: 1.3,
+                        letterSpacing: '-0.01em',
+                        mt: 1.25,
+                        maxWidth: '38ch',
+                        color: colors.ink,
                       }}
                     >
                       {currentQuestion.text}
                     </Typography>
-                    <Box sx={{ mt: 3 }}>{renderOptions()}</Box>
+                    <Box sx={{ mt: 2.5 }}>{renderOptions()}</Box>
 
                     <Box
                       sx={{
@@ -848,7 +863,7 @@ export function SmeDashboard() {
                       >
                         Previous
                       </Button>
-                      <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+                      <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
                         {selected.questions.map((question, index) => {
                           const answered = Boolean(answers[question.id])
                           const current = index === activeQuestionIndex
@@ -858,6 +873,7 @@ export function SmeDashboard() {
                               component="button"
                               type="button"
                               aria-label={'Question ' + (index + 1)}
+                              aria-current={current ? 'true' : undefined}
                               onClick={() => setActiveQuestionIndex(index)}
                               sx={{
                                 all: 'unset',
@@ -866,24 +882,29 @@ export function SmeDashboard() {
                                 height: 28,
                                 display: 'grid',
                                 placeItems: 'center',
+                                borderRadius: '4px',
                                 fontFamily: fonts.mono,
-                                fontSize: 10,
+                                fontSize: 11,
                                 border: '1px solid',
                                 borderColor: current
-                                  ? 'text.primary'
+                                  ? colors.spruce
                                   : answered
-                                    ? 'primary.main'
-                                    : 'divider',
+                                    ? colors.spruce
+                                    : colors.border,
                                 bgcolor: current
-                                  ? 'text.primary'
+                                  ? colors.spruce
                                   : answered
-                                    ? 'primary.main'
-                                    : 'transparent',
-                                color: current || answered ? 'background.paper' : 'text.secondary',
-                                '&:hover': { borderColor: 'text.primary' },
+                                    ? colors.spruceSoft
+                                    : '#ffffff',
+                                color: current
+                                  ? '#ffffff'
+                                  : answered
+                                    ? colors.spruceDark
+                                    : colors.slate,
+                                '&:hover': { borderColor: colors.spruce },
                                 '&:focus-visible': {
                                   outline: '2px solid',
-                                  outlineColor: 'primary.main',
+                                  outlineColor: colors.spruceBright,
                                   outlineOffset: 2,
                                 },
                               }}
@@ -907,7 +928,7 @@ export function SmeDashboard() {
                           Next
                         </Button>
                       ) : (
-                        <MonoLabel sx={{ fontSize: 8.5 }}>End of sheet</MonoLabel>
+                        <MonoLabel sx={{ fontSize: 9.5 }}>End of sheet</MonoLabel>
                       )}
                     </Box>
                   </Box>
@@ -919,7 +940,7 @@ export function SmeDashboard() {
                     py: 2.5,
                     borderTop: '1px solid',
                     borderColor: 'divider',
-                    bgcolor: allAnswered ? colors.greenSoft : colors.paperDeep,
+                    bgcolor: allAnswered ? colors.successSoft : colors.surfaceSubtle,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -944,21 +965,13 @@ export function SmeDashboard() {
                     variant="contained"
                     startIcon={<SendIcon />}
                     disabled={isSubmitting}
-                    sx={
-                      allAnswered
-                        ? {
-                            bgcolor: 'success.main',
-                            '&:hover': { bgcolor: colors.green },
-                          }
-                        : undefined
-                    }
                   >
                     {isSubmitting ? 'Submitting…' : 'Submit private responses'}
                   </Button>
                 </Box>
               </Box>
             )}
-          </Box>
+          </Panel>
         </Box>
       </Box>
 

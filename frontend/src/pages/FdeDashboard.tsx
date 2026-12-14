@@ -40,7 +40,6 @@ import {
   PageFooter,
   Panel,
   SectionHeading,
-  SignalTrace,
   Stamp,
 } from '../components/ui'
 import {
@@ -132,38 +131,26 @@ function SourceTab({
         py: 1.5,
         display: 'flex',
         flexDirection: 'column',
-        gap: 0.35,
-        borderRight: '1px solid',
-        borderColor: 'text.primary',
-        bgcolor: active ? 'text.primary' : 'transparent',
-        color: active ? 'background.paper' : 'text.primary',
-        transition: 'background-color 120ms ease',
-        '&:hover': { bgcolor: active ? 'text.primary' : colors.paperDeep },
+        gap: 0.2,
+        borderBottom: '2px solid',
+        borderColor: active ? colors.spruce : 'transparent',
+        bgcolor: active ? colors.spruceSoft : 'transparent',
+        color: active ? colors.spruceDeep : 'text.primary',
+        transition: 'background-color 120ms ease, border-color 120ms ease',
+        '&:hover': { bgcolor: active ? colors.spruceSoft : colors.surfaceTint },
         '&:focus-visible': {
           outline: '2px solid',
-          outlineColor: 'primary.main',
-          outlineOffset: -3,
+          outlineColor: colors.spruceBright,
+          outlineOffset: -2,
         },
       }}
     >
+      <Typography sx={{ fontSize: 13, fontWeight: 600, lineHeight: 1.35 }}>{label}</Typography>
       <Typography
         sx={{
-          fontFamily: fonts.mono,
-          fontSize: 10,
-          fontWeight: 600,
-          letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-        }}
-      >
-        {label}
-      </Typography>
-      <Typography
-        sx={{
-          fontFamily: fonts.mono,
-          fontSize: 7.5,
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
-          opacity: 0.55,
+          fontSize: 10.5,
+          lineHeight: 1.4,
+          color: active ? colors.spruceDark : 'text.secondary',
         }}
       >
         {meta}
@@ -478,14 +465,16 @@ export function FdeDashboard() {
         <Box
           component="span"
           sx={{
-            width: 18,
-            height: 18,
+            width: 20,
+            height: 20,
             display: 'grid',
             placeItems: 'center',
-            bgcolor: 'primary.main',
-            color: 'background.paper',
+            borderRadius: '4px',
+            bgcolor: colors.spruceSoft,
+            color: colors.spruceDark,
             fontFamily: fonts.mono,
-            fontSize: 8,
+            fontSize: 9,
+            fontWeight: 500,
           }}
         >
           E
@@ -497,15 +486,17 @@ export function FdeDashboard() {
         <Box
           component="span"
           sx={{
-            width: 18,
-            height: 18,
+            width: 20,
+            height: 20,
             display: 'grid',
             placeItems: 'center',
+            borderRadius: '4px',
             border: '1px solid',
-            borderColor: 'primary.main',
-            color: 'primary.main',
+            borderColor: '#cbe5e9',
+            color: colors.spruce,
             fontFamily: fonts.mono,
-            fontSize: 8,
+            fontSize: 9,
+            fontWeight: 500,
           }}
         >
           F
@@ -532,33 +523,31 @@ export function FdeDashboard() {
             cursor: 'pointer',
             width: '100%',
             display: 'grid',
-            gridTemplateColumns: '16px 18px 1fr auto',
+            gridTemplateColumns: '16px 20px 1fr auto',
             gap: 1,
             alignItems: 'center',
-            pl: 1 + depth * 1.6,
+            pl: 1 + depth * 1.5,
             pr: 1,
-            py: 1,
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-            borderLeft: '3px solid',
-            borderLeftColor: isSelected ? 'secondary.main' : 'transparent',
-            bgcolor: isSelected ? 'text.primary' : 'transparent',
-            color: isSelected ? 'background.paper' : 'text.primary',
+            py: 0.85,
+            borderRadius: '4px',
+            bgcolor: isSelected ? colors.spruceSoft : 'transparent',
+            color: isSelected ? colors.spruceDeep : 'text.primary',
+            boxShadow: isSelected ? 'inset 2px 0 0 ' + colors.spruce : 'none',
             transition: 'background-color 120ms ease',
-            '&:hover': { bgcolor: isSelected ? 'text.primary' : colors.paperDeep },
+            '&:hover': { bgcolor: isSelected ? colors.spruceSoft : colors.surfaceTint },
             '&:focus-visible': {
               outline: '2px solid',
-              outlineColor: 'primary.main',
+              outlineColor: colors.spruceBright,
               outlineOffset: -2,
             },
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', color: 'text.secondary' }}>
             {node.children.length > 0 ? (
               expanded ? (
-                <ExpandMoreIcon sx={{ fontSize: 15 }} />
+                <ExpandMoreIcon sx={{ fontSize: 16 }} />
               ) : (
-                <ChevronRightIcon sx={{ fontSize: 15 }} />
+                <ChevronRightIcon sx={{ fontSize: 16 }} />
               )
             ) : null}
           </Box>
@@ -569,6 +558,7 @@ export function FdeDashboard() {
                 fontSize: 12.5,
                 fontWeight: isStory ? 500 : 600,
                 lineHeight: 1.35,
+                color: 'inherit',
                 display: '-webkit-box',
                 WebkitLineClamp: 2,
                 WebkitBoxOrient: 'vertical',
@@ -579,25 +569,17 @@ export function FdeDashboard() {
             </Typography>
             <Typography
               sx={{
-                mt: 0.3,
-                fontFamily: fonts.mono,
-                fontSize: 7.5,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                opacity: 0.55,
+                mt: 0.2,
+                fontSize: 10.5,
+                lineHeight: 1.4,
+                color: isSelected ? colors.spruceDark : 'text.secondary',
               }}
             >
               {node.workItemType} · #{node.id} · {node.state}
             </Typography>
           </Box>
           {isStory && attachedStory?.id === node.id ? (
-            <Box
-              sx={{
-                width: 6,
-                height: 6,
-                bgcolor: isSelected ? 'background.paper' : 'success.main',
-              }}
-            />
+            <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'success.main' }} />
           ) : null}
         </Box>
         <Collapse in={expanded} timeout="auto" unmountOnExit>
@@ -689,48 +671,51 @@ export function FdeDashboard() {
       <AppHeader />
       <Box
         component="main"
-        sx={{ maxWidth: 1280, mx: 'auto', px: { xs: 2.5, md: 5 }, py: { xs: 4, md: 6 } }}
+        sx={{ maxWidth: 1280, mx: 'auto', px: { xs: 2.5, md: 5 }, py: { xs: 4, md: 5 } }}
       >
         <Stack
           direction="row"
           sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2 }}
         >
-          <MonoLabel color="secondary.main">FDE / Requirement gathering</MonoLabel>
-          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-            <Box sx={{ width: 6, height: 6, bgcolor: colors.green }} />
-            <MonoLabel sx={{ fontSize: 9 }}>Private channel / on</MonoLabel>
+          <MonoLabel color="primary.main">FDE · Requirement gathering</MonoLabel>
+          <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
+            <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: colors.success }} />
+            <MonoLabel sx={{ fontSize: 10 }}>Private channel on</MonoLabel>
           </Stack>
         </Stack>
 
         <Box
           sx={{
-            mt: 2.5,
+            mt: 2,
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', lg: '1.2fr 0.8fr' },
-            gap: { xs: 4, lg: 6 },
-            alignItems: 'end',
+            gridTemplateColumns: { xs: '1fr', lg: '1.18fr 0.82fr' },
+            gap: { xs: 3.5, lg: 4.5 },
+            alignItems: 'stretch',
           }}
         >
           <Box>
             <Typography
-              variant="h1"
+              component="h1"
               sx={{
-                fontSize: { xs: 50, sm: 68, md: 84 },
-                lineHeight: 0.9,
-                maxWidth: '12ch',
+                fontSize: { xs: 34, sm: 40, md: 44 },
+                fontWeight: 300,
+                lineHeight: 1.1,
+                letterSpacing: '-0.03em',
+                maxWidth: '18ch',
+                color: colors.ink,
               }}
             >
               Ask everyone.
               <br />
-              <Box component="span" sx={{ fontStyle: 'italic', color: 'primary.main' }}>
+              <Box component="span" sx={{ color: 'primary.main' }}>
                 Anchor no one.
               </Box>
             </Typography>
             <Typography
               sx={{
-                mt: 3,
-                maxWidth: '58ch',
-                fontSize: { xs: 15, md: 16.5 },
+                mt: 2,
+                maxWidth: '60ch',
+                fontSize: { xs: 14.5, md: 15.5 },
                 lineHeight: 1.75,
                 color: 'text.secondary',
               }}
@@ -739,94 +724,72 @@ export function FdeDashboard() {
               room. Then read the signal: where your experts converge, where experience splits them,
               and what to ask next.
             </Typography>
-            <Stack
-              direction="row"
-              spacing={{ xs: 2, md: 3 }}
-              sx={{ mt: 2.5, flexWrap: 'wrap', gap: 1 }}
-            >
-              <MonoLabel sx={{ fontSize: 8.5 }}>· Private / one voice</MonoLabel>
-              <MonoLabel sx={{ fontSize: 8.5 }}>· Segmented by experience</MonoLabel>
-              <MonoLabel sx={{ fontSize: 8.5 }}>· Never scored by seniority</MonoLabel>
+            <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: 'wrap', gap: 1 }}>
+              <Stamp label="Private · one voice" />
+              <Stamp label="Segmented by experience" />
+              <Stamp label="Never scored by seniority" />
             </Stack>
           </Box>
 
-          <Box>
+          <Panel sx={{ p: { xs: 2.25, md: 2.5 } }}>
             <Stack
               direction="row"
-              sx={{
-                alignItems: 'baseline',
-                justifyContent: 'space-between',
-                gap: 2,
-                pb: 1,
-                borderBottom: '1px solid',
-                borderColor: 'text.primary',
-                mb: 1.5,
-              }}
+              sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2 }}
             >
-              <MonoLabel>The ledger</MonoLabel>
-              <MonoLabel sx={{ fontSize: 8.5 }}>Live / 04 fields</MonoLabel>
+              <Typography sx={{ fontSize: 14, fontWeight: 600, color: colors.ink }}>
+                Workspace ledger
+              </Typography>
+              <MonoLabel sx={{ fontSize: 9.5 }}>Live summary</MonoLabel>
             </Stack>
             <Box
               sx={{
+                mt: 2,
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr',
-                borderLeft: '1px solid',
-                borderTop: '1px solid',
-                borderColor: 'divider',
+                gap: 1.25,
               }}
             >
               {stats.map((stat) => (
                 <Box
                   key={stat.label}
                   sx={{
-                    p: { xs: 2, md: 2.25 },
-                    borderRight: '1px solid',
-                    borderBottom: '1px solid',
-                    borderColor: 'divider',
-                    bgcolor: 'rgba(251,247,237,0.55)',
+                    p: 1.5,
+                    borderRadius: '6px',
+                    bgcolor: colors.surfaceSubtle,
+                    border: '1px solid',
+                    borderColor: colors.borderSoft,
                   }}
                 >
                   <Typography
                     sx={{
-                      fontFamily: fonts.serif,
-                      fontSize: { xs: 42, md: 54 },
-                      lineHeight: 0.85,
+                      fontSize: 26,
+                      fontWeight: 600,
+                      lineHeight: 1,
+                      color: colors.ink,
+                      fontVariantNumeric: 'tabular-nums',
                     }}
                   >
                     {stat.value}
                   </Typography>
-                  <MonoLabel sx={{ display: 'block', mt: 1.25 }}>{stat.label}</MonoLabel>
-                  <Typography
-                    sx={{
-                      mt: 0.25,
-                      fontFamily: fonts.mono,
-                      fontSize: 7.5,
-                      letterSpacing: '0.08em',
-                      textTransform: 'uppercase',
-                      color: 'text.disabled',
-                    }}
-                  >
+                  <MonoLabel sx={{ display: 'block', mt: 0.75, fontSize: 9.5 }}>
+                    {stat.label}
+                  </MonoLabel>
+                  <Typography sx={{ mt: 0.15, fontSize: 11.5, color: 'text.secondary' }}>
                     {stat.note}
                   </Typography>
                 </Box>
               ))}
             </Box>
-            <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mt: 1.5 }}>
-              <Box sx={{ flexGrow: 1 }}>
-                <SignalTrace seed={3} height={26} color={colors.cobalt} />
-              </Box>
-              <MonoLabel sx={{ fontSize: 8, flexShrink: 0 }}>Response signal</MonoLabel>
-            </Stack>
-          </Box>
+          </Panel>
         </Box>
 
         {error ? (
-          <Alert severity="error" sx={{ mt: 4 }}>
+          <Alert severity="error" sx={{ mt: 3 }}>
             {error}
           </Alert>
         ) : null}
 
-        <Stack spacing={{ xs: 6, md: 8 }} sx={{ mt: { xs: 5, md: 7 } }}>
+        <Stack spacing={{ xs: 5, md: 7 }} sx={{ mt: { xs: 5, md: 6 } }}>
           <Box>
             <SectionHeading
               index="01"
@@ -837,9 +800,9 @@ export function FdeDashboard() {
             />
             <Box
               sx={{
-                mt: 3,
+                mt: 2.5,
                 display: 'grid',
-                gridTemplateColumns: { xs: '1fr', lg: '0.84fr 1.16fr' },
+                gridTemplateColumns: { xs: '1fr', lg: '0.8fr 1.2fr' },
                 gap: { xs: 3, lg: 3.5 },
                 alignItems: 'start',
               }}
@@ -847,22 +810,23 @@ export function FdeDashboard() {
               <Panel>
                 <Box
                   sx={{
-                    px: 2,
-                    py: 1.6,
+                    px: 2.25,
+                    py: 1.75,
                     borderBottom: '1px solid',
                     borderColor: 'divider',
-                    bgcolor: colors.paperDeep,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: 2,
                   }}
                 >
-                  <MonoLabel>All questionnaires</MonoLabel>
-                  <MonoLabel>{isLoading ? '…' : assessments.length + ' total'}</MonoLabel>
+                  <Typography sx={{ fontSize: 14, fontWeight: 600 }}>All questionnaires</Typography>
+                  <MonoLabel sx={{ fontSize: 9.5 }}>
+                    {isLoading ? '…' : assessments.length + ' total'}
+                  </MonoLabel>
                 </Box>
                 {isLoading ? (
-                  <Box sx={{ px: 2, py: 4 }}>
+                  <Box sx={{ px: 2.25, py: 4 }}>
                     <MonoLabel>Loading the index…</MonoLabel>
                   </Box>
                 ) : assessments.length === 0 ? (
@@ -890,17 +854,19 @@ export function FdeDashboard() {
                             gridTemplateColumns: '28px 1fr auto',
                             gap: 1.25,
                             alignItems: 'center',
-                            px: 2,
-                            py: 1.65,
+                            px: 2.25,
+                            py: 1.5,
                             borderBottom: '1px solid',
                             borderColor: 'divider',
-                            bgcolor: selected ? 'text.primary' : 'transparent',
-                            color: selected ? 'background.paper' : 'text.primary',
+                            bgcolor: selected ? colors.spruceSoft : 'transparent',
+                            boxShadow: selected ? 'inset 3px 0 0 ' + colors.spruce : 'none',
                             transition: 'background-color 120ms ease',
-                            '&:hover': { bgcolor: selected ? 'text.primary' : colors.paperDeep },
+                            '&:hover': {
+                              bgcolor: selected ? colors.spruceSoft : colors.surfaceTint,
+                            },
                             '&:focus-visible': {
                               outline: '2px solid',
-                              outlineColor: 'primary.main',
+                              outlineColor: colors.spruceBright,
                               outlineOffset: -2,
                             },
                           }}
@@ -908,9 +874,8 @@ export function FdeDashboard() {
                           <Typography
                             sx={{
                               fontFamily: fonts.mono,
-                              fontSize: 9.5,
-                              letterSpacing: '0.05em',
-                              color: selected ? 'rgba(251,247,237,0.5)' : 'text.secondary',
+                              fontSize: 10.5,
+                              color: selected ? colors.spruceDark : 'text.secondary',
                             }}
                           >
                             {pad(index + 1)}
@@ -918,9 +883,10 @@ export function FdeDashboard() {
                           <Box sx={{ minWidth: 0 }}>
                             <Typography
                               sx={{
-                                fontSize: 14,
-                                fontWeight: 600,
+                                fontSize: 13.5,
+                                fontWeight: selected ? 600 : 500,
                                 lineHeight: 1.35,
+                                color: selected ? colors.spruceDeep : colors.ink,
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                                 whiteSpace: 'nowrap',
@@ -930,12 +896,9 @@ export function FdeDashboard() {
                             </Typography>
                             <Typography
                               sx={{
-                                mt: 0.55,
-                                fontFamily: fonts.mono,
-                                fontSize: 8,
-                                letterSpacing: '0.04em',
-                                textTransform: 'uppercase',
-                                color: selected ? 'rgba(251,247,237,0.48)' : 'text.secondary',
+                                mt: 0.4,
+                                fontSize: 11.5,
+                                color: selected ? colors.spruceDark : 'text.secondary',
                               }}
                             >
                               {assessment.questionCount} questions · {assessment.submissionCount}{' '}
@@ -943,14 +906,11 @@ export function FdeDashboard() {
                             </Typography>
                           </Box>
                           <Stamp
-                            label={assessment.status}
+                            label={assessment.status === 'published' ? 'Published' : 'Draft'}
                             color={
-                              selected
-                                ? colors.bone
-                                : assessment.status === 'published'
-                                  ? colors.green
-                                  : colors.muted
+                              assessment.status === 'published' ? 'success.main' : 'text.secondary'
                             }
+                            solid={selected && assessment.status === 'published'}
                           />
                         </Box>
                       )
@@ -974,7 +934,7 @@ export function FdeDashboard() {
                   <Box>
                     <Box
                       sx={{
-                        p: { xs: 2.5, md: 3.5 },
+                        p: { xs: 2.25, md: 3 },
                         borderBottom: '1px solid',
                         borderColor: 'divider',
                         display: 'grid',
@@ -986,18 +946,20 @@ export function FdeDashboard() {
                         <MonoLabel color="primary.main">Signal report</MonoLabel>
                         <Typography
                           sx={{
-                            fontFamily: fonts.serif,
-                            fontSize: { xs: 28, md: 36 },
-                            lineHeight: 1.02,
-                            mt: 1.25,
-                            maxWidth: '26ch',
+                            fontSize: { xs: 21, md: 24 },
+                            fontWeight: 500,
+                            lineHeight: 1.25,
+                            letterSpacing: '-0.01em',
+                            mt: 0.75,
+                            maxWidth: '28ch',
+                            color: colors.ink,
                           }}
                         >
                           {summary.assessment.title}
                         </Typography>
                         <Typography
                           sx={{
-                            mt: 1,
+                            mt: 0.75,
                             fontSize: 12.5,
                             lineHeight: 1.7,
                             color: 'text.secondary',
@@ -1007,20 +969,26 @@ export function FdeDashboard() {
                           {summary.assessment.description}
                         </Typography>
                       </Box>
-                      <Box sx={{ textAlign: 'right', minWidth: 76 }}>
+                      <Box sx={{ textAlign: 'right', minWidth: 72 }}>
                         <Typography
                           sx={{
-                            fontFamily: fonts.serif,
-                            fontSize: { xs: 46, md: 58 },
-                            lineHeight: 0.8,
+                            fontSize: { xs: 32, md: 38 },
+                            fontWeight: 600,
+                            lineHeight: 1,
+                            color: colors.ink,
+                            fontVariantNumeric: 'tabular-nums',
                           }}
                         >
                           {summary.totalSubmissions}
                         </Typography>
-                        <MonoLabel sx={{ display: 'block', mt: 0.75 }}>Responses</MonoLabel>
-                        <Box sx={{ mt: 1.25 }}>
+                        <MonoLabel sx={{ display: 'block', mt: 0.5, fontSize: 9.5 }}>
+                          Responses
+                        </MonoLabel>
+                        <Box sx={{ mt: 0.75 }}>
                           <Stamp
-                            label={summary.assessment.status}
+                            label={
+                              summary.assessment.status === 'published' ? 'Published' : 'Draft'
+                            }
                             color={
                               summary.assessment.status === 'published'
                                 ? 'success.main'
@@ -1033,9 +1001,9 @@ export function FdeDashboard() {
 
                     <Box
                       sx={{
-                        px: { xs: 2.5, md: 3.5 },
-                        py: 1.75,
-                        bgcolor: colors.paperDeep,
+                        px: { xs: 2.25, md: 3 },
+                        py: 1.5,
+                        bgcolor: colors.surfaceSubtle,
                         borderBottom: '1px solid',
                         borderColor: 'divider',
                         display: 'flex',
@@ -1061,7 +1029,7 @@ export function FdeDashboard() {
                         sx={{
                           flexGrow: 1,
                           minWidth: 200,
-                          fontSize: 11,
+                          fontSize: 12,
                           lineHeight: 1.55,
                           color: 'text.secondary',
                         }}
@@ -1071,7 +1039,7 @@ export function FdeDashboard() {
                       </Typography>
                     </Box>
 
-                    <Box sx={{ px: { xs: 2.5, md: 3.5 }, pb: { xs: 2.5, md: 3.5 } }}>
+                    <Box sx={{ px: { xs: 2.25, md: 3 }, pb: { xs: 2.5, md: 3 } }}>
                       {summary.questions.map((item, questionIndex) => {
                         const maxCount = Math.max(
                           1,
@@ -1087,7 +1055,7 @@ export function FdeDashboard() {
                           <Box
                             key={item.question.id}
                             sx={{
-                              py: 3,
+                              py: 2.75,
                               borderTop: questionIndex === 0 ? 'none' : '1px solid',
                               borderColor: 'divider',
                             }}
@@ -1101,19 +1069,20 @@ export function FdeDashboard() {
                               }}
                             >
                               <Box sx={{ minWidth: 0 }}>
-                                <MonoLabel>
-                                  Q{pad(questionIndex + 1)} /{' '}
+                                <MonoLabel sx={{ fontSize: 9.5 }}>
+                                  Q{pad(questionIndex + 1)} ·{' '}
                                   {item.question.type === 'mcq'
                                     ? 'Multiple choice'
-                                    : 'Statement 1—5'}
+                                    : 'Statement 1–5'}
                                 </MonoLabel>
                                 <Typography
                                   sx={{
-                                    mt: 0.75,
-                                    fontSize: { xs: 15.5, md: 16.5 },
+                                    mt: 0.5,
+                                    fontSize: { xs: 14.5, md: 15 },
                                     fontWeight: 600,
                                     lineHeight: 1.5,
                                     maxWidth: '46ch',
+                                    color: colors.ink,
                                   }}
                                 >
                                   {item.question.text}
@@ -1123,12 +1092,12 @@ export function FdeDashboard() {
                                   spacing={2}
                                   sx={{ mt: 1, display: { xs: 'flex', sm: 'none' } }}
                                 >
-                                  <MonoLabel sx={{ fontSize: 8 }}>N {item.total}</MonoLabel>
+                                  <MonoLabel sx={{ fontSize: 9 }}>N {item.total}</MonoLabel>
                                   {item.average !== null ? (
-                                    <MonoLabel sx={{ fontSize: 8 }}>Avg {item.average}</MonoLabel>
+                                    <MonoLabel sx={{ fontSize: 9 }}>Avg {item.average}</MonoLabel>
                                   ) : null}
                                   {item.agreePercent !== null ? (
-                                    <MonoLabel sx={{ fontSize: 8 }}>
+                                    <MonoLabel sx={{ fontSize: 9 }}>
                                       Agree {item.agreePercent}%
                                     </MonoLabel>
                                   ) : null}
@@ -1155,28 +1124,30 @@ export function FdeDashboard() {
                                   No responses yet.
                                 </Typography>
                               ) : (
-                                <Box sx={{ display: 'grid', gap: 0.85 }}>
+                                <Box sx={{ display: 'grid', gap: 0.75 }}>
                                   {item.distribution.map((entry) => (
                                     <Box
                                       key={entry.label}
                                       sx={{
                                         display: 'grid',
                                         gridTemplateColumns: {
-                                          xs: '110px 1fr 26px',
-                                          sm: '216px 1fr 28px',
+                                          xs: '1fr auto',
+                                          sm: '240px 1fr 32px',
                                         },
-                                        gap: 1.25,
+                                        gridTemplateRows: { xs: 'auto auto', sm: 'auto' },
+                                        columnGap: 1.25,
+                                        rowGap: 0.5,
                                         alignItems: 'center',
                                       }}
                                     >
                                       <Typography
-                                        noWrap
                                         title={entry.label}
                                         sx={{
+                                          gridColumn: { xs: '1', sm: '1' },
+                                          gridRow: '1',
                                           fontFamily: fonts.mono,
-                                          fontSize: 9,
-                                          letterSpacing: '0.03em',
-                                          textTransform: 'uppercase',
+                                          fontSize: 10.5,
+                                          lineHeight: 1.45,
                                           color: 'text.secondary',
                                         }}
                                       >
@@ -1184,30 +1155,33 @@ export function FdeDashboard() {
                                       </Typography>
                                       <Box
                                         sx={{
-                                          height: 7,
-                                          bgcolor: colors.paperDeep,
-                                          border: '1px solid',
-                                          borderColor: 'rgba(23,26,30,0.08)',
+                                          gridColumn: { xs: '1 / -1', sm: '2' },
+                                          gridRow: { xs: '2', sm: '1' },
+                                          height: 6,
+                                          borderRadius: '3px',
+                                          bgcolor: '#eef1f2',
+                                          overflow: 'hidden',
                                         }}
                                       >
                                         <Box
                                           sx={{
                                             height: '100%',
+                                            borderRadius: '3px',
                                             width: Math.round((entry.count / maxCount) * 100) + '%',
                                             minWidth: entry.count > 0 ? 3 : 0,
-                                            bgcolor:
-                                              item.question.type === 'mcq'
-                                                ? 'primary.main'
-                                                : 'secondary.main',
+                                            bgcolor: 'primary.main',
                                           }}
                                         />
                                       </Box>
                                       <Typography
                                         sx={{
+                                          gridColumn: { xs: '2', sm: '3' },
+                                          gridRow: '1',
                                           textAlign: 'right',
                                           fontFamily: fonts.mono,
-                                          fontSize: 10,
-                                          fontWeight: 500,
+                                          fontSize: 11,
+                                          color: colors.ink,
+                                          fontVariantNumeric: 'tabular-nums',
                                         }}
                                       >
                                         {entry.count}
@@ -1219,25 +1193,18 @@ export function FdeDashboard() {
                             </Box>
 
                             {segmentView !== 'overall' && segments.length > 0 ? (
-                              <Box
-                                sx={{
-                                  mt: 2.5,
-                                  pl: { xs: 0, sm: 2.5 },
-                                  borderLeft: { sm: '2px solid' },
-                                  borderColor: 'text.primary',
-                                }}
-                              >
-                                <MonoLabel>
+                              <Box sx={{ mt: 2.5 }}>
+                                <MonoLabel sx={{ fontSize: 9.5 }}>
                                   {segmentView === 'experience'
                                     ? 'By years of experience'
                                     : 'By AI familiarity'}
                                 </MonoLabel>
                                 <Box
                                   sx={{
-                                    mt: 1.5,
+                                    mt: 1.25,
                                     display: 'grid',
                                     gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-                                    gap: 2.25,
+                                    gap: 1.5,
                                   }}
                                 >
                                   {segments.map((segment) => {
@@ -1249,9 +1216,11 @@ export function FdeDashboard() {
                                       <Box
                                         key={segment.label}
                                         sx={{
-                                          borderTop: '1px solid',
-                                          borderColor: 'text.primary',
-                                          pt: 1.25,
+                                          border: '1px solid',
+                                          borderColor: 'divider',
+                                          borderRadius: '6px',
+                                          bgcolor: colors.surfaceSubtle,
+                                          p: 1.5,
                                         }}
                                       >
                                         <Stack
@@ -1265,14 +1234,20 @@ export function FdeDashboard() {
                                           <Typography sx={{ fontWeight: 600, fontSize: 12.5 }}>
                                             {segment.label}
                                           </Typography>
-                                          <MonoLabel sx={{ fontSize: 7.5, textAlign: 'right' }}>
+                                          <Typography
+                                            sx={{
+                                              fontSize: 10.5,
+                                              color: 'text.secondary',
+                                              textAlign: 'right',
+                                            }}
+                                          >
                                             {segment.total} resp · avg{' '}
                                             {segment.average !== null ? segment.average : '—'} ·{' '}
                                             {segment.agreePercent !== null
                                               ? segment.agreePercent + '%'
                                               : '—'}{' '}
                                             agree
-                                          </MonoLabel>
+                                          </Typography>
                                         </Stack>
                                         {segment.total === 0 ? (
                                           <Typography
@@ -1291,46 +1266,54 @@ export function FdeDashboard() {
                                                 key={entry.label}
                                                 sx={{
                                                   display: 'grid',
-                                                  gridTemplateColumns: '96px 1fr 20px',
-                                                  gap: 1,
+                                                  gridTemplateColumns: '1fr auto',
+                                                  columnGap: 1,
+                                                  rowGap: 0.35,
                                                   alignItems: 'center',
                                                 }}
                                               >
                                                 <Typography
-                                                  noWrap
                                                   title={entry.label}
                                                   sx={{
                                                     fontFamily: fonts.mono,
-                                                    fontSize: 8,
+                                                    fontSize: 9.5,
+                                                    lineHeight: 1.4,
                                                     color: 'text.secondary',
                                                   }}
                                                 >
                                                   {entry.label}
                                                 </Typography>
-                                                <Box sx={{ height: 4, bgcolor: colors.paperDeep }}>
-                                                  <Box
-                                                    sx={{
-                                                      height: '100%',
-                                                      width:
-                                                        Math.round((entry.count / segMax) * 100) +
-                                                        '%',
-                                                      minWidth: entry.count > 0 ? 2 : 0,
-                                                      bgcolor:
-                                                        item.question.type === 'mcq'
-                                                          ? 'primary.main'
-                                                          : 'secondary.main',
-                                                    }}
-                                                  />
-                                                </Box>
                                                 <Typography
                                                   sx={{
                                                     textAlign: 'right',
                                                     fontFamily: fonts.mono,
-                                                    fontSize: 8.5,
+                                                    fontSize: 9.5,
+                                                    color: 'text.secondary',
                                                   }}
                                                 >
                                                   {entry.count}
                                                 </Typography>
+                                                <Box
+                                                  sx={{
+                                                    gridColumn: '1 / -1',
+                                                    height: 4,
+                                                    borderRadius: '2px',
+                                                    bgcolor: '#e7eaed',
+                                                    overflow: 'hidden',
+                                                  }}
+                                                >
+                                                  <Box
+                                                    sx={{
+                                                      height: '100%',
+                                                      borderRadius: '2px',
+                                                      width:
+                                                        Math.round((entry.count / segMax) * 100) +
+                                                        '%',
+                                                      minWidth: entry.count > 0 ? 2 : 0,
+                                                      bgcolor: 'primary.main',
+                                                    }}
+                                                  />
+                                                </Box>
                                               </Box>
                                             ))}
                                           </Stack>
@@ -1359,14 +1342,14 @@ export function FdeDashboard() {
               note="Attach a story or meeting summary before drafting"
               aside={attachedContext}
             />
-            <Panel ticks sx={{ mt: 3 }}>
+            <Panel ticks sx={{ mt: 2.5 }}>
               <Box
                 sx={{
                   display: 'flex',
                   alignItems: 'stretch',
                   justifyContent: 'space-between',
                   borderBottom: '1px solid',
-                  borderColor: 'text.primary',
+                  borderColor: 'divider',
                   flexWrap: 'wrap',
                 }}
               >
@@ -1374,13 +1357,13 @@ export function FdeDashboard() {
                   <SourceTab
                     active={sourceTab === 'ado'}
                     label="Azure DevOps"
-                    meta={'Boards / ' + (adoSource === 'demo' ? 'demo' : 'live')}
+                    meta={'Boards · ' + (adoSource === 'demo' ? 'demo' : 'live')}
                     onClick={() => setSourceTab('ado')}
                   />
                   <SourceTab
                     active={sourceTab === 'teams'}
                     label="Microsoft Teams"
-                    meta={'Meetings / ' + (teamsSource === 'demo' ? 'demo' : 'live')}
+                    meta={'Meetings · ' + (teamsSource === 'demo' ? 'demo' : 'live')}
                     onClick={() => setSourceTab('teams')}
                   />
                 </Stack>
@@ -1389,13 +1372,14 @@ export function FdeDashboard() {
                     sx={{
                       width: 6,
                       height: 6,
+                      borderRadius: '50%',
                       bgcolor:
                         (sourceTab === 'ado' ? adoSource : teamsSource) === 'demo'
                           ? 'warning.main'
                           : 'success.main',
                     }}
                   />
-                  <MonoLabel sx={{ fontSize: 8 }}>
+                  <MonoLabel sx={{ fontSize: 9 }}>
                     {(sourceTab === 'ado' ? adoSource : teamsSource) === 'demo'
                       ? 'Synthetic demo'
                       : 'Connected'}
@@ -1420,7 +1404,7 @@ export function FdeDashboard() {
                   <Box
                     sx={{
                       display: 'grid',
-                      gridTemplateColumns: { xs: '1fr', lg: '0.86fr 1.14fr' },
+                      gridTemplateColumns: { xs: '1fr', lg: '0.82fr 1.18fr' },
                       alignItems: 'stretch',
                     }}
                   >
@@ -1441,8 +1425,12 @@ export function FdeDashboard() {
                           mb: 1.25,
                         }}
                       >
-                        <MonoLabel>Work item hierarchy</MonoLabel>
-                        <MonoLabel>{isLoadingAdo ? '…' : epics.length + ' epics'}</MonoLabel>
+                        <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+                          Work item hierarchy
+                        </Typography>
+                        <MonoLabel sx={{ fontSize: 9 }}>
+                          {isLoadingAdo ? '…' : epics.length + ' epics'}
+                        </MonoLabel>
                       </Stack>
                       {isLoadingAdo ? (
                         <Box sx={{ py: 2 }}>
@@ -1453,22 +1441,19 @@ export function FdeDashboard() {
                           No epics found yet.
                         </Typography>
                       ) : (
-                        <Box sx={{ borderTop: '1px solid', borderColor: 'divider' }}>
+                        <Box sx={{ display: 'grid', gap: 0.25 }}>
                           {epics.map((epic) => renderTreeNode(epic, 0))}
                         </Box>
                       )}
                       <Typography
                         sx={{
                           mt: 2,
-                          pt: 1.25,
-                          borderTop: '1px dashed',
+                          pt: 1.5,
+                          borderTop: '1px solid',
                           borderColor: 'divider',
-                          fontFamily: fonts.mono,
-                          fontSize: 7.5,
-                          letterSpacing: '0.07em',
-                          textTransform: 'uppercase',
-                          lineHeight: 1.7,
-                          color: 'text.disabled',
+                          fontSize: 11.5,
+                          lineHeight: 1.65,
+                          color: 'text.secondary',
                         }}
                       >
                         Epic → Feature → User story. Selecting a story fetches its full packet.
@@ -1492,26 +1477,20 @@ export function FdeDashboard() {
                       ) : (
                         <Stack spacing={2.5}>
                           <Box>
-                            <Typography
-                              sx={{
-                                fontFamily: fonts.mono,
-                                fontSize: 8,
-                                letterSpacing: '0.1em',
-                                textTransform: 'uppercase',
-                                color: 'secondary.main',
-                              }}
-                            >
+                            <MonoLabel color="primary.main" sx={{ fontSize: 9.5 }}>
                               {[storyDesign.epicTitle, storyDesign.featureTitle]
                                 .filter(Boolean)
                                 .join(' → ') || 'Story packet'}
-                            </Typography>
+                            </MonoLabel>
                             <Typography
                               sx={{
-                                fontFamily: fonts.serif,
-                                fontSize: { xs: 28, md: 32 },
-                                lineHeight: 1.05,
-                                mt: 0.75,
-                                maxWidth: '28ch',
+                                fontSize: { xs: 19, md: 21 },
+                                fontWeight: 500,
+                                lineHeight: 1.3,
+                                letterSpacing: '-0.01em',
+                                mt: 0.5,
+                                maxWidth: '30ch',
+                                color: colors.ink,
                               }}
                             >
                               {storyDesign.title}
@@ -1519,7 +1498,7 @@ export function FdeDashboard() {
                             <Stack
                               direction="row"
                               spacing={1}
-                              sx={{ mt: 1.5, flexWrap: 'wrap', gap: 1 }}
+                              sx={{ mt: 1.25, flexWrap: 'wrap', gap: 1 }}
                             >
                               <Stamp label={'Story #' + storyDesign.id} />
                               <Stamp label={storyDesign.state} />
@@ -1537,10 +1516,10 @@ export function FdeDashboard() {
 
                           {storyDesign.descriptionText ? (
                             <Box>
-                              <MonoLabel>Description</MonoLabel>
+                              <MonoLabel sx={{ fontSize: 9.5 }}>Description</MonoLabel>
                               <Typography
                                 sx={{
-                                  mt: 0.75,
+                                  mt: 0.5,
                                   fontSize: 13,
                                   lineHeight: 1.75,
                                   color: 'text.secondary',
@@ -1554,10 +1533,10 @@ export function FdeDashboard() {
 
                           {storyDesign.acceptanceCriteriaText ? (
                             <Box>
-                              <MonoLabel>Acceptance criteria</MonoLabel>
+                              <MonoLabel sx={{ fontSize: 9.5 }}>Acceptance criteria</MonoLabel>
                               <Typography
                                 sx={{
-                                  mt: 0.75,
+                                  mt: 0.5,
                                   fontSize: 13,
                                   lineHeight: 1.75,
                                   color: 'text.secondary',
@@ -1570,7 +1549,9 @@ export function FdeDashboard() {
                           ) : null}
 
                           <Box>
-                            <MonoLabel>Discussion / {storyDesign.comments.length}</MonoLabel>
+                            <MonoLabel sx={{ fontSize: 9.5 }}>
+                              Discussion / {storyDesign.comments.length}
+                            </MonoLabel>
                             {storyDesign.comments.length === 0 ? (
                               <Typography
                                 sx={{ mt: 0.75, fontSize: 12.5, color: 'text.secondary' }}
@@ -1583,7 +1564,7 @@ export function FdeDashboard() {
                                   <Stack
                                     key={commentIndex}
                                     direction="row"
-                                    spacing={1.5}
+                                    spacing={1.25}
                                     sx={{
                                       alignItems: 'flex-start',
                                       py: 1.5,
@@ -1595,9 +1576,10 @@ export function FdeDashboard() {
                                       sx={{
                                         width: 26,
                                         height: 26,
-                                        bgcolor: 'text.primary',
-                                        color: 'background.paper',
+                                        bgcolor: colors.spruceSoft,
+                                        color: colors.spruceDeep,
                                         fontSize: 9,
+                                        fontWeight: 600,
                                       }}
                                     >
                                       {getInitials(comment.author)}
@@ -1607,18 +1589,14 @@ export function FdeDashboard() {
                                         {comment.author}{' '}
                                         <Box
                                           component="span"
-                                          sx={{
-                                            fontFamily: fonts.mono,
-                                            fontSize: 8,
-                                            color: 'text.secondary',
-                                          }}
+                                          sx={{ fontSize: 10.5, color: 'text.secondary' }}
                                         >
                                           {comment.createdAt}
                                         </Box>
                                       </Typography>
                                       <Typography
                                         sx={{
-                                          mt: 0.35,
+                                          mt: 0.3,
                                           fontSize: 12.5,
                                           lineHeight: 1.7,
                                           color: 'text.secondary',
@@ -1635,7 +1613,9 @@ export function FdeDashboard() {
                           </Box>
 
                           <Box>
-                            <MonoLabel>Attachments / {storyDesign.attachments.length}</MonoLabel>
+                            <MonoLabel sx={{ fontSize: 9.5 }}>
+                              Attachments / {storyDesign.attachments.length}
+                            </MonoLabel>
                             {storyDesign.attachments.length === 0 ? (
                               <Typography
                                 sx={{ mt: 0.75, fontSize: 12.5, color: 'text.secondary' }}
@@ -1643,7 +1623,7 @@ export function FdeDashboard() {
                                 No files attached to this story.
                               </Typography>
                             ) : (
-                              <Stack spacing={1.25} sx={{ mt: 1 }}>
+                              <Stack spacing={1} sx={{ mt: 1 }}>
                                 {storyDesign.attachments.map((attachment) => (
                                   <Box
                                     key={attachment.id}
@@ -1651,7 +1631,8 @@ export function FdeDashboard() {
                                       p: 1.5,
                                       border: '1px solid',
                                       borderColor: 'divider',
-                                      bgcolor: colors.paperDeep,
+                                      borderRadius: '6px',
+                                      bgcolor: colors.surfaceSubtle,
                                     }}
                                   >
                                     <Stack
@@ -1674,8 +1655,7 @@ export function FdeDashboard() {
                                           <Box
                                             component="span"
                                             sx={{
-                                              fontFamily: fonts.mono,
-                                              fontSize: 8,
+                                              fontSize: 10.5,
                                               fontWeight: 400,
                                               color: 'text.secondary',
                                             }}
@@ -1687,7 +1667,7 @@ export function FdeDashboard() {
                                         </Typography>
                                         {attachment.note ? (
                                           <Typography
-                                            sx={{ mt: 0.35, fontSize: 10.5, color: 'warning.main' }}
+                                            sx={{ mt: 0.35, fontSize: 11, color: 'warning.main' }}
                                           >
                                             {attachment.note}
                                           </Typography>
@@ -1700,11 +1680,12 @@ export function FdeDashboard() {
                                               p: 1.25,
                                               maxHeight: 170,
                                               overflow: 'auto',
-                                              bgcolor: 'background.paper',
-                                              borderLeft: '2px solid',
-                                              borderLeftColor: 'primary.main',
+                                              bgcolor: '#ffffff',
+                                              border: '1px solid',
+                                              borderColor: 'divider',
+                                              borderRadius: '4px',
                                               fontFamily: fonts.mono,
-                                              fontSize: 10,
+                                              fontSize: 10.5,
                                               lineHeight: 1.7,
                                               whiteSpace: 'pre-wrap',
                                               color: 'text.secondary',
@@ -1725,7 +1706,7 @@ export function FdeDashboard() {
                             sx={{
                               pt: 2,
                               borderTop: '1px solid',
-                              borderColor: 'text.primary',
+                              borderColor: 'divider',
                               display: 'flex',
                               alignItems: 'center',
                               gap: 2,
@@ -1734,8 +1715,6 @@ export function FdeDashboard() {
                           >
                             <Button
                               variant="contained"
-                              color="secondary"
-                              size="large"
                               startIcon={
                                 isGeneratingFromStory ? (
                                   <CircularProgress size={16} color="inherit" />
@@ -1750,9 +1729,9 @@ export function FdeDashboard() {
                                 ? 'Generating from story…'
                                 : 'Draft questionnaire from story'}
                             </Button>
-                            <MonoLabel sx={{ fontSize: 8, flexGrow: 1 }}>
+                            <Typography sx={{ fontSize: 11.5, color: 'text.secondary' }}>
                               Draft opens in the desk below for review
-                            </MonoLabel>
+                            </Typography>
                           </Box>
                         </Stack>
                       )}
@@ -1769,7 +1748,7 @@ export function FdeDashboard() {
                   <Box
                     sx={{
                       display: 'grid',
-                      gridTemplateColumns: { xs: '1fr', lg: '0.86fr 1.14fr' },
+                      gridTemplateColumns: { xs: '1fr', lg: '0.82fr 1.18fr' },
                       alignItems: 'stretch',
                     }}
                   >
@@ -1790,8 +1769,10 @@ export function FdeDashboard() {
                           mb: 1.25,
                         }}
                       >
-                        <MonoLabel>Recent scheduled meetings</MonoLabel>
-                        <MonoLabel>
+                        <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+                          Recent scheduled meetings
+                        </Typography>
+                        <MonoLabel sx={{ fontSize: 9 }}>
                           {isLoadingMeetings ? '…' : meetings.length + ' found'}
                         </MonoLabel>
                       </Stack>
@@ -1804,7 +1785,7 @@ export function FdeDashboard() {
                           No recent Teams meetings found.
                         </Typography>
                       ) : (
-                        <Box sx={{ borderTop: '1px solid', borderColor: 'divider' }}>
+                        <Stack spacing={0.5}>
                           {meetings.map((meeting) => {
                             const parts = meetingDateParts(meeting.startDateTime)
                             const isSelected = selectedMeetingId === meeting.id
@@ -1824,19 +1805,18 @@ export function FdeDashboard() {
                                   gridTemplateColumns: '46px 1fr auto',
                                   gap: 1.25,
                                   alignItems: 'center',
-                                  px: 1.5,
-                                  py: 1.4,
-                                  borderBottom: '1px solid',
-                                  borderColor: 'divider',
-                                  bgcolor: isSelected ? 'text.primary' : 'transparent',
-                                  color: isSelected ? 'background.paper' : 'text.primary',
+                                  px: 1.25,
+                                  py: 1.25,
+                                  borderRadius: '6px',
+                                  bgcolor: isSelected ? colors.spruceSoft : 'transparent',
+                                  boxShadow: isSelected ? 'inset 2px 0 0 ' + colors.spruce : 'none',
                                   transition: 'background-color 120ms ease',
                                   '&:hover': {
-                                    bgcolor: isSelected ? 'text.primary' : colors.paperDeep,
+                                    bgcolor: isSelected ? colors.spruceSoft : colors.surfaceTint,
                                   },
                                   '&:focus-visible': {
                                     outline: '2px solid',
-                                    outlineColor: 'primary.main',
+                                    outlineColor: colors.spruceBright,
                                     outlineOffset: -2,
                                   },
                                 }}
@@ -1845,31 +1825,32 @@ export function FdeDashboard() {
                                   sx={{
                                     textAlign: 'center',
                                     borderRight: '1px solid',
-                                    borderColor: isSelected ? 'rgba(251,247,237,0.24)' : 'divider',
+                                    borderColor: isSelected ? '#cbe5e9' : 'divider',
                                     pr: 1.25,
                                   }}
                                 >
                                   <Typography
                                     sx={{
-                                      fontFamily: fonts.serif,
-                                      fontSize: 24,
-                                      lineHeight: 0.9,
+                                      fontSize: 19,
+                                      fontWeight: 600,
+                                      lineHeight: 1,
+                                      color: isSelected ? colors.spruceDeep : colors.ink,
+                                      fontVariantNumeric: 'tabular-nums',
                                     }}
                                   >
                                     {parts.day}
                                   </Typography>
-                                  <MonoLabel
+                                  <Typography
                                     sx={{
-                                      fontSize: 7,
-                                      display: 'block',
+                                      fontSize: 9.5,
+                                      fontWeight: 600,
+                                      letterSpacing: '0.04em',
                                       mt: 0.3,
-                                      color: isSelected
-                                        ? 'rgba(251,247,237,0.5)'
-                                        : 'text.secondary',
+                                      color: isSelected ? colors.spruceDark : 'text.secondary',
                                     }}
                                   >
                                     {parts.month}
-                                  </MonoLabel>
+                                  </Typography>
                                 </Box>
                                 <Box sx={{ minWidth: 0 }}>
                                   <Typography
@@ -1877,6 +1858,7 @@ export function FdeDashboard() {
                                       fontSize: 12.5,
                                       fontWeight: 600,
                                       lineHeight: 1.35,
+                                      color: isSelected ? colors.spruceDeep : colors.ink,
                                       display: '-webkit-box',
                                       WebkitLineClamp: 2,
                                       WebkitBoxOrient: 'vertical',
@@ -1887,13 +1869,9 @@ export function FdeDashboard() {
                                   </Typography>
                                   <Typography
                                     sx={{
-                                      mt: 0.45,
-                                      fontFamily: fonts.mono,
-                                      fontSize: 7.5,
-                                      letterSpacing: '0.04em',
-                                      color: isSelected
-                                        ? 'rgba(251,247,237,0.5)'
-                                        : 'text.secondary',
+                                      mt: 0.3,
+                                      fontSize: 10.5,
+                                      color: isSelected ? colors.spruceDark : 'text.secondary',
                                       overflow: 'hidden',
                                       textOverflow: 'ellipsis',
                                       whiteSpace: 'nowrap',
@@ -1914,32 +1892,27 @@ export function FdeDashboard() {
                                         : 'Fetch'
                                   }
                                   color={
-                                    isSelected
-                                      ? colors.bone
-                                      : meeting.insightsStatus === 'available'
-                                        ? colors.green
-                                        : meeting.insightsStatus === 'pending'
-                                          ? colors.ochre
-                                          : colors.muted
+                                    meeting.insightsStatus === 'available'
+                                      ? 'success.main'
+                                      : meeting.insightsStatus === 'pending'
+                                        ? 'warning.main'
+                                        : undefined
                                   }
                                 />
                               </Box>
                             )
                           })}
-                        </Box>
+                        </Stack>
                       )}
                       <Typography
                         sx={{
                           mt: 2,
-                          pt: 1.25,
-                          borderTop: '1px dashed',
+                          pt: 1.5,
+                          borderTop: '1px solid',
                           borderColor: 'divider',
-                          fontFamily: fonts.mono,
-                          fontSize: 7.5,
-                          letterSpacing: '0.07em',
-                          textTransform: 'uppercase',
-                          lineHeight: 1.7,
-                          color: 'text.disabled',
+                          fontSize: 11.5,
+                          lineHeight: 1.65,
+                          color: 'text.secondary',
                         }}
                       >
                         Scheduled meetings only. Channel meetings are unsupported by the insights
@@ -1963,18 +1936,24 @@ export function FdeDashboard() {
                         </EmptyState>
                       ) : !meetingInsights ? (
                         <Stack spacing={2} sx={{ py: 2, alignItems: 'flex-start' }}>
-                          <MonoLabel color="secondary.main">Meeting selected</MonoLabel>
+                          <MonoLabel color="primary.main">Meeting selected</MonoLabel>
                           <Typography
-                            sx={{ fontFamily: fonts.serif, fontSize: 30, lineHeight: 1.05 }}
+                            sx={{
+                              fontSize: 20,
+                              fontWeight: 500,
+                              lineHeight: 1.3,
+                              maxWidth: '30ch',
+                              color: colors.ink,
+                            }}
                           >
                             {selectedMeeting.subject}
                           </Typography>
-                          <MonoLabel>
+                          <Typography sx={{ fontSize: 12.5, color: 'text.secondary' }}>
                             {meetingDateParts(selectedMeeting.startDateTime).time}
                             {selectedMeeting.organizerDisplayName
                               ? ' · ' + selectedMeeting.organizerDisplayName
                               : ''}
-                          </MonoLabel>
+                          </Typography>
                           <Button
                             variant="outlined"
                             startIcon={<RefreshIcon />}
@@ -1984,14 +1963,15 @@ export function FdeDashboard() {
                           </Button>
                         </Stack>
                       ) : !meetingInsights.insightsAvailable ? (
-                        <Stack spacing={2} sx={{ py: 2 }}>
+                        <Stack spacing={2} sx={{ py: 2, alignItems: 'flex-start' }}>
                           <MonoLabel color="warning.main">Summary pending</MonoLabel>
                           <Typography
                             sx={{
-                              fontFamily: fonts.serif,
-                              fontSize: { xs: 32, md: 38 },
-                              lineHeight: 1.02,
-                              maxWidth: '16ch',
+                              fontSize: { xs: 22, md: 26 },
+                              fontWeight: 500,
+                              lineHeight: 1.25,
+                              maxWidth: '22ch',
+                              color: colors.ink,
                             }}
                           >
                             Not in the room yet.
@@ -2029,14 +2009,16 @@ export function FdeDashboard() {
                               }}
                             >
                               <Box sx={{ minWidth: 0 }}>
-                                <MonoLabel color="secondary.main">Facilitator summary</MonoLabel>
+                                <MonoLabel color="primary.main">Facilitator summary</MonoLabel>
                                 <Typography
                                   sx={{
-                                    fontFamily: fonts.serif,
-                                    fontSize: { xs: 28, md: 32 },
-                                    lineHeight: 1.03,
-                                    mt: 0.75,
-                                    maxWidth: '26ch',
+                                    fontSize: { xs: 19, md: 21 },
+                                    fontWeight: 500,
+                                    lineHeight: 1.3,
+                                    letterSpacing: '-0.01em',
+                                    mt: 0.5,
+                                    maxWidth: '30ch',
+                                    color: colors.ink,
                                   }}
                                 >
                                   {meetingInsights.meeting.subject}
@@ -2046,6 +2028,8 @@ export function FdeDashboard() {
                                 sx={{
                                   border: '1px solid',
                                   borderColor: 'divider',
+                                  borderRadius: '6px',
+                                  bgcolor: colors.surfaceSubtle,
                                   px: 1.5,
                                   py: 1,
                                   textAlign: 'center',
@@ -2053,17 +2037,22 @@ export function FdeDashboard() {
                                 }}
                               >
                                 <Typography
-                                  sx={{ fontFamily: fonts.serif, fontSize: 28, lineHeight: 0.9 }}
+                                  sx={{
+                                    fontSize: 22,
+                                    fontWeight: 600,
+                                    lineHeight: 1,
+                                    fontVariantNumeric: 'tabular-nums',
+                                  }}
                                 >
                                   {meetingInsights.notes.length}
                                 </Typography>
-                                <MonoLabel sx={{ fontSize: 7 }}>Notes</MonoLabel>
+                                <MonoLabel sx={{ fontSize: 8.5 }}>Notes</MonoLabel>
                               </Box>
                             </Stack>
                             <Stack
                               direction="row"
                               spacing={1}
-                              sx={{ mt: 1.5, flexWrap: 'wrap', gap: 1 }}
+                              sx={{ mt: 1.25, flexWrap: 'wrap', gap: 1 }}
                             >
                               <Stamp label={meetingInsights.actionItems.length + ' action items'} />
                               <Stamp
@@ -2090,23 +2079,29 @@ export function FdeDashboard() {
                                 key={noteIndex}
                                 sx={{
                                   display: 'grid',
-                                  gridTemplateColumns: { xs: '26px 1fr', sm: '40px 1fr' },
+                                  gridTemplateColumns: { xs: '26px 1fr', sm: '34px 1fr' },
                                   gap: { xs: 1.5, sm: 2 },
                                   py: 2,
                                   borderTop: '1px solid',
                                   borderColor: 'divider',
                                 }}
                               >
-                                <Typography
+                                <Box
+                                  aria-hidden
                                   sx={{
-                                    fontFamily: fonts.serif,
-                                    fontSize: 26,
-                                    lineHeight: 1,
-                                    color: 'secondary.main',
+                                    width: 24,
+                                    height: 24,
+                                    display: 'grid',
+                                    placeItems: 'center',
+                                    borderRadius: '4px',
+                                    bgcolor: colors.spruceSoft,
+                                    color: colors.spruceDark,
+                                    fontFamily: fonts.mono,
+                                    fontSize: 10,
                                   }}
                                 >
                                   {pad(noteIndex + 1)}
-                                </Typography>
+                                </Box>
                                 <Box>
                                   <Typography
                                     sx={{ fontSize: 13.5, fontWeight: 600, lineHeight: 1.45 }}
@@ -2115,7 +2110,7 @@ export function FdeDashboard() {
                                   </Typography>
                                   <Typography
                                     sx={{
-                                      mt: 0.5,
+                                      mt: 0.4,
                                       fontSize: 12.5,
                                       lineHeight: 1.7,
                                       color: 'text.secondary',
@@ -2127,10 +2122,10 @@ export function FdeDashboard() {
                                   {note.subpoints.length > 0 ? (
                                     <Box
                                       sx={{
-                                        mt: 1.25,
+                                        mt: 1,
                                         pl: 1.5,
-                                        borderLeft: '1px solid',
-                                        borderColor: 'divider',
+                                        borderLeft: '2px solid',
+                                        borderColor: colors.borderSoft,
                                       }}
                                     >
                                       {note.subpoints.map((subpoint, subIndex) => (
@@ -2146,11 +2141,9 @@ export function FdeDashboard() {
                                           <Box
                                             component="span"
                                             sx={{
-                                              fontFamily: fonts.mono,
-                                              fontSize: 7.5,
-                                              letterSpacing: '0.06em',
-                                              textTransform: 'uppercase',
-                                              color: 'text.disabled',
+                                              fontSize: 10.5,
+                                              fontWeight: 600,
+                                              color: 'text.secondary',
                                               mr: 0.75,
                                             }}
                                           >
@@ -2168,7 +2161,7 @@ export function FdeDashboard() {
 
                           {meetingInsights.actionItems.length > 0 ? (
                             <Box>
-                              <MonoLabel>
+                              <MonoLabel sx={{ fontSize: 9.5 }}>
                                 Action items / {meetingInsights.actionItems.length}
                               </MonoLabel>
                               <Box
@@ -2176,6 +2169,8 @@ export function FdeDashboard() {
                                   mt: 1,
                                   border: '1px solid',
                                   borderColor: 'divider',
+                                  borderRadius: '6px',
+                                  overflow: 'hidden',
                                 }}
                               >
                                 {meetingInsights.actionItems.map((item, itemIndex) => (
@@ -2193,7 +2188,7 @@ export function FdeDashboard() {
                                     }}
                                   >
                                     <AssignmentIcon
-                                      sx={{ fontSize: 15, color: 'secondary.main', mt: 0.15 }}
+                                      sx={{ fontSize: 15, color: 'primary.main', mt: 0.15 }}
                                     />
                                     <Box sx={{ minWidth: 0 }}>
                                       <Typography
@@ -2229,13 +2224,11 @@ export function FdeDashboard() {
                               flexWrap: 'wrap',
                               pt: 2,
                               borderTop: '1px solid',
-                              borderColor: 'text.primary',
+                              borderColor: 'divider',
                             }}
                           >
                             <Button
                               variant="contained"
-                              color="secondary"
-                              size="large"
                               startIcon={
                                 isGeneratingFromMeeting ? (
                                   <CircularProgress size={16} color="inherit" />
@@ -2280,11 +2273,12 @@ export function FdeDashboard() {
               note="AI drafts only; you review every line"
               aside={attachedContext}
             />
-            <Panel ticks sx={{ mt: 3 }}>
+            <Panel ticks sx={{ mt: 2.5 }}>
               <Box
                 sx={{
-                  p: { xs: 2.5, md: 3.5 },
-                  bgcolor: colors.ochreSoft,
+                  p: { xs: 2.25, md: 3 },
+                  background:
+                    'linear-gradient(120deg, rgba(255,107,87,0.07) 0%, rgba(142,207,217,0.16) 100%)',
                   borderBottom: '1px solid',
                   borderColor: 'divider',
                 }}
@@ -2294,48 +2288,54 @@ export function FdeDashboard() {
                   sx={{ justifyContent: 'space-between', alignItems: 'flex-start', gap: 2 }}
                 >
                   <Box>
-                    <MonoLabel color="secondary.main">AI prompt slip</MonoLabel>
+                    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
+                      <AutoAwesomeIcon sx={{ fontSize: 15, color: 'secondary.main' }} />
+                      <MonoLabel color="secondary.main" sx={{ fontSize: 9.5 }}>
+                        AI prompt
+                      </MonoLabel>
+                    </Stack>
                     <Typography
                       sx={{
-                        fontFamily: fonts.serif,
-                        fontSize: { xs: 26, md: 30 },
-                        lineHeight: 1.03,
-                        mt: 0.75,
+                        fontSize: { xs: 19, md: 21 },
+                        fontWeight: 500,
+                        lineHeight: 1.3,
+                        mt: 0.5,
+                        color: colors.ink,
                       }}
                     >
                       Draft from a process brief.
                     </Typography>
                   </Box>
-                  <MonoLabel
+                  <Typography
                     sx={{
-                      display: { xs: 'none', sm: 'inline-block' },
-                      fontSize: 8,
-                      maxWidth: 170,
+                      display: { xs: 'none', sm: 'block' },
+                      fontSize: 11,
+                      lineHeight: 1.5,
+                      color: 'text.secondary',
+                      maxWidth: 180,
                       textAlign: 'right',
                     }}
                   >
-                    OpenRouter / called server-side
-                  </MonoLabel>
+                    OpenRouter · called server-side
+                  </Typography>
                 </Stack>
                 <Box
                   sx={{
-                    mt: 2.5,
+                    mt: 2,
                     display: 'grid',
-                    gridTemplateColumns: { xs: '1fr', md: '0.62fr 1.38fr auto' },
+                    gridTemplateColumns: { xs: '1fr', md: '0.7fr 1.3fr auto' },
                     gap: 1.5,
                     alignItems: 'stretch',
                   }}
                 >
                   <TextField
                     label="Process title"
-                    size="small"
                     value={processTitle}
                     onChange={(event) => setProcessTitle(event.target.value)}
                     placeholder="e.g. Laptop onboarding for new joiners"
                   />
                   <TextField
                     label="What happens, where it hurts"
-                    size="small"
                     value={processContext}
                     onChange={(event) => setProcessContext(event.target.value)}
                     placeholder="Who does the work, the steps, systems used, exceptions…"
@@ -2345,7 +2345,6 @@ export function FdeDashboard() {
                   />
                   <Button
                     variant="contained"
-                    color="secondary"
                     startIcon={
                       isGeneratingAi ? (
                         <CircularProgress size={16} color="inherit" />
@@ -2355,7 +2354,7 @@ export function FdeDashboard() {
                     }
                     onClick={() => void handleGenerateAiDraft()}
                     disabled={isGeneratingAi}
-                    sx={{ minHeight: 40, whiteSpace: 'nowrap' }}
+                    sx={{ minHeight: 48, whiteSpace: 'nowrap' }}
                   >
                     {isGeneratingAi ? 'Drafting…' : 'Generate draft'}
                   </Button>
@@ -2363,11 +2362,8 @@ export function FdeDashboard() {
                 <Typography
                   sx={{
                     mt: 1.25,
-                    fontFamily: fonts.mono,
-                    fontSize: 8,
-                    letterSpacing: '0.04em',
-                    lineHeight: 1.7,
-                    textTransform: 'uppercase',
+                    fontSize: 11.5,
+                    lineHeight: 1.6,
                     color: 'text.secondary',
                   }}
                 >
@@ -2386,7 +2382,7 @@ export function FdeDashboard() {
                 ) : null}
               </Box>
 
-              <Box component="form" onSubmit={handleCreate} sx={{ p: { xs: 2.5, md: 3.5 } }}>
+              <Box component="form" onSubmit={handleCreate} sx={{ p: { xs: 2.25, md: 3 } }}>
                 <Box
                   sx={{
                     display: 'grid',
@@ -2427,18 +2423,24 @@ export function FdeDashboard() {
 
                 <Box
                   sx={{
-                    mt: 3.5,
-                    pt: 1.5,
+                    mt: 3,
+                    mb: 0.5,
+                    pt: 2,
                     borderTop: '1px solid',
-                    borderColor: 'text.primary',
+                    borderColor: 'divider',
                     display: 'flex',
                     alignItems: 'baseline',
                     justifyContent: 'space-between',
                     gap: 2,
                   }}
                 >
-                  <MonoLabel>Questions / {questions.length}</MonoLabel>
-                  <MonoLabel sx={{ fontSize: 8 }}>Keep it to about five minutes</MonoLabel>
+                  <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                    <Typography sx={{ fontSize: 14, fontWeight: 600 }}>Questions</Typography>
+                    <Stamp label={String(questions.length)} />
+                  </Stack>
+                  <Typography sx={{ fontSize: 11.5, color: 'text.secondary' }}>
+                    Keep it to about five minutes
+                  </Typography>
                 </Box>
 
                 {questions.map((question, index) => (
@@ -2446,9 +2448,9 @@ export function FdeDashboard() {
                     key={index}
                     sx={{
                       display: 'grid',
-                      gridTemplateColumns: { xs: '1fr', md: '42px 190px minmax(0,1fr) 34px' },
+                      gridTemplateColumns: { xs: '1fr', md: '32px 180px minmax(0,1fr) 34px' },
                       gap: { xs: 1.5, md: 2 },
-                      py: 2.5,
+                      py: 2.25,
                       borderBottom: '1px solid',
                       borderColor: 'divider',
                       alignItems: 'start',
@@ -2461,16 +2463,24 @@ export function FdeDashboard() {
                         justifyContent: 'space-between',
                       }}
                     >
-                      <Typography
+                      <Box
+                        aria-hidden
                         sx={{
-                          fontFamily: fonts.serif,
-                          fontSize: 26,
-                          lineHeight: 1,
-                          color: 'secondary.main',
+                          width: 28,
+                          height: 28,
+                          display: 'grid',
+                          placeItems: 'center',
+                          borderRadius: '4px',
+                          bgcolor: colors.surfaceSubtle,
+                          border: '1px solid',
+                          borderColor: colors.borderSoft,
+                          fontFamily: fonts.mono,
+                          fontSize: 10.5,
+                          color: 'text.secondary',
                         }}
                       >
                         {pad(index + 1)}
-                      </Typography>
+                      </Box>
                       <IconButton
                         aria-label="Remove question"
                         size="small"
@@ -2486,7 +2496,7 @@ export function FdeDashboard() {
                         <DeleteIcon fontSize="small" />
                       </IconButton>
                     </Box>
-                    <FormControl fullWidth size="small">
+                    <FormControl fullWidth>
                       <InputLabel id={'question-type-label-' + index}>Type</InputLabel>
                       <Select
                         labelId={'question-type-label-' + index}
@@ -2499,13 +2509,12 @@ export function FdeDashboard() {
                         }
                       >
                         <MenuItem value="mcq">MCQ / choose one</MenuItem>
-                        <MenuItem value="statement">Statement / 1—5</MenuItem>
+                        <MenuItem value="statement">Statement / 1–5</MenuItem>
                       </Select>
                     </FormControl>
                     <Stack spacing={1.25}>
                       <TextField
                         label="Question text"
-                        size="small"
                         value={question.text}
                         onChange={(event) => updateQuestion(index, { text: event.target.value })}
                         placeholder="Ask about one thing at a time"
@@ -2514,7 +2523,6 @@ export function FdeDashboard() {
                       {question.type === 'mcq' ? (
                         <TextField
                           label="Options, comma-separated"
-                          size="small"
                           value={question.optionsText}
                           onChange={(event) =>
                             updateQuestion(index, { optionsText: event.target.value })
@@ -2523,15 +2531,7 @@ export function FdeDashboard() {
                           required
                         />
                       ) : (
-                        <Typography
-                          sx={{
-                            fontFamily: fonts.mono,
-                            fontSize: 8,
-                            letterSpacing: '0.05em',
-                            textTransform: 'uppercase',
-                            color: 'text.disabled',
-                          }}
-                        >
+                        <Typography sx={{ fontSize: 11.5, color: 'text.secondary' }}>
                           Rated 1 strongly disagree → 5 strongly agree
                         </Typography>
                       )}
@@ -2570,10 +2570,10 @@ export function FdeDashboard() {
 
                 <Box
                   sx={{
-                    mt: 3.5,
+                    mt: 3,
                     pt: 2.5,
                     borderTop: '1px solid',
-                    borderColor: 'text.primary',
+                    borderColor: 'divider',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -2593,11 +2593,11 @@ export function FdeDashboard() {
                         <Stamp label="Meeting attached" color="success.main" />
                       ) : null}
                       {!attachedStory && !attachedMeeting ? (
-                        <MonoLabel>No source attached</MonoLabel>
+                        <Stamp label="No source attached" />
                       ) : null}
                     </Stack>
                     <Typography
-                      sx={{ mt: 0.75, fontSize: 11, lineHeight: 1.6, color: 'text.secondary' }}
+                      sx={{ mt: 0.75, fontSize: 11.5, lineHeight: 1.6, color: 'text.secondary' }}
                     >
                       Source links travel with the questionnaire for traceability.
                     </Typography>
@@ -2615,11 +2615,11 @@ export function FdeDashboard() {
 
               <Box
                 sx={{
-                  px: { xs: 2.5, md: 3.5 },
+                  px: { xs: 2.25, md: 3 },
                   py: 1.5,
                   borderTop: '1px solid',
                   borderColor: 'divider',
-                  bgcolor: colors.paperDeep,
+                  bgcolor: colors.surfaceSubtle,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -2634,19 +2634,20 @@ export function FdeDashboard() {
                 >
                   <Box
                     sx={{
-                      width: 5,
-                      height: 5,
+                      width: 6,
+                      height: 6,
+                      borderRadius: '50%',
                       bgcolor: aiError ? 'error.main' : aiReply ? 'success.main' : 'text.disabled',
                       flexShrink: 0,
                     }}
                   />
-                  <MonoLabel sx={{ fontSize: 8 }}>AI link / server-side</MonoLabel>
+                  <MonoLabel sx={{ fontSize: 9 }}>AI link · server-side</MonoLabel>
                   {aiReply ? (
                     <Typography
                       noWrap
                       sx={{
                         fontFamily: fonts.mono,
-                        fontSize: 8.5,
+                        fontSize: 10.5,
                         color: 'text.secondary',
                         maxWidth: { xs: 220, md: 460 },
                       }}
@@ -2659,7 +2660,7 @@ export function FdeDashboard() {
                       noWrap
                       sx={{
                         fontFamily: fonts.mono,
-                        fontSize: 8.5,
+                        fontSize: 10.5,
                         color: 'error.main',
                         maxWidth: { xs: 220, md: 460 },
                       }}

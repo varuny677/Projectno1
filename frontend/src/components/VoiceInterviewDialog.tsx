@@ -285,69 +285,59 @@ export function VoiceInterviewDialog({
   const isActive = status === 'connecting' || status === 'listening' || status === 'speaking'
   const totalQuestions = currentQuestion?.total ?? assessment?.questions.length ?? 0
   const progressPercent = totalQuestions > 0 ? (answeredCount / totalQuestions) * 100 : 0
+  const statusLabel = status.charAt(0).toUpperCase() + status.slice(1)
 
   return (
     <Dialog open={open} onClose={handleClose} fullWidth maxWidth="md">
       <DialogTitle sx={{ p: 0 }}>
-        <Box sx={{ display: 'flex', alignItems: 'stretch' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+            px: { xs: 2, sm: 2.5 },
+            py: 2,
+            pr: 1.5,
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+            bgcolor: '#ffffff',
+          }}
+        >
           <Box
             sx={{
-              flexGrow: 1,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1.5,
-              px: { xs: 2, sm: 2.5 },
-              py: 2,
-              bgcolor: 'text.primary',
-              color: colors.bone,
+              width: 40,
+              height: 40,
+              borderRadius: '8px',
+              bgcolor: colors.spruceSoft,
+              color: colors.spruceDark,
+              display: 'grid',
+              placeItems: 'center',
+              flexShrink: 0,
             }}
           >
-            <Box
+            <MicIcon />
+          </Box>
+          <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+            <MonoLabel color="primary.main" sx={{ fontSize: 9.5 }}>
+              Live interview · Gemini
+            </MonoLabel>
+            <Typography
               sx={{
-                width: 38,
-                height: 38,
-                display: 'grid',
-                placeItems: 'center',
-                border: '1px solid rgba(241,235,221,0.34)',
-                flexShrink: 0,
+                fontSize: 20,
+                fontWeight: 600,
+                lineHeight: 1.2,
+                letterSpacing: '-0.01em',
+                mt: 0.25,
+                color: colors.ink,
               }}
             >
-              <MicIcon fontSize="small" />
-            </Box>
-            <Box sx={{ minWidth: 0 }}>
-              <MonoLabel sx={{ color: 'rgba(241,235,221,0.5)', fontSize: 8.5 }}>
-                Live interview / Gemini
-              </MonoLabel>
-              <Typography
-                sx={{ fontFamily: fonts.serif, fontSize: 28, lineHeight: 0.95, color: colors.bone }}
-              >
-                Voice interview
-              </Typography>
-              <Typography
-                noWrap
-                sx={{
-                  mt: 0.4,
-                  fontFamily: fonts.mono,
-                  fontSize: 8.5,
-                  color: 'rgba(241,235,221,0.5)',
-                }}
-              >
-                {assessment?.title ?? 'Questionnaire'}
-              </Typography>
-            </Box>
+              Voice interview
+            </Typography>
+            <Typography noWrap sx={{ fontSize: 11.5, color: 'text.secondary' }}>
+              {assessment?.title ?? 'Questionnaire'}
+            </Typography>
           </Box>
-          <IconButton
-            aria-label="Close voice interview"
-            onClick={handleClose}
-            sx={{
-              borderRadius: 0,
-              px: 2,
-              color: colors.bone,
-              bgcolor: 'text.primary',
-              borderLeft: '1px solid rgba(241,235,221,0.22)',
-              '&:hover': { bgcolor: colors.inkSoft, color: colors.bone },
-            }}
-          >
+          <IconButton aria-label="Close voice interview" onClick={handleClose}>
             <CloseIcon />
           </IconButton>
         </Box>
@@ -361,18 +351,18 @@ export function VoiceInterviewDialog({
               Chrome or Edge). The typed sheet works everywhere.
             </Alert>
           ) : null}
+
           <Box
             sx={{
               border: '1px solid',
-              borderColor: 'divider',
-              borderLeft: '3px solid',
-              borderLeftColor: 'primary.main',
-              bgcolor: colors.cobaltSoft,
+              borderColor: '#cbe5e9',
+              borderRadius: '6px',
+              bgcolor: colors.spruceSoft,
               px: 2,
               py: 1.5,
             }}
           >
-            <Typography sx={{ fontSize: 12, lineHeight: 1.65, color: 'text.secondary' }}>
+            <Typography sx={{ fontSize: 12, lineHeight: 1.65, color: colors.spruceDeep }}>
               Your voice is processed live by Gemini. Only the transcript and your answers are saved
               — audio is not stored. An answer is recorded only after you confirm it. You can stop
               anytime and continue on the typed sheet.
@@ -381,29 +371,41 @@ export function VoiceInterviewDialog({
 
           {error ? <Alert severity="error">{error}</Alert> : null}
 
-          <Box sx={{ border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
+          <Box
+            sx={{
+              border: '1px solid',
+              borderColor: 'divider',
+              borderRadius: '8px',
+              bgcolor: 'background.paper',
+              overflow: 'hidden',
+            }}
+          >
             <Box
               sx={{
                 px: 2,
-                py: 1.5,
+                py: 1.4,
                 borderBottom: '1px solid',
                 borderColor: 'divider',
-                bgcolor: colors.paperDeep,
+                bgcolor: colors.surfaceSubtle,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: 2,
               }}
             >
-              <MonoLabel color="secondary.main">
+              <MonoLabel color="primary.main" sx={{ fontSize: 9.5 }}>
                 {currentQuestion
                   ? 'Question ' + currentQuestion.index + ' of ' + currentQuestion.total
                   : 'Session not started'}
               </MonoLabel>
               <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                {isActive ? <Box sx={{ width: 6, height: 6, bgcolor: colors.vermilion }} /> : null}
+                {isActive ? (
+                  <Box
+                    sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'secondary.main' }}
+                  />
+                ) : null}
                 <Stamp
-                  label={status}
+                  label={statusLabel}
                   color={
                     status === 'completed'
                       ? 'success.main'
@@ -420,27 +422,21 @@ export function VoiceInterviewDialog({
                 direction="row"
                 sx={{ alignItems: 'baseline', justifyContent: 'space-between', gap: 2 }}
               >
-                <MonoLabel>
+                <MonoLabel sx={{ fontSize: 9.5 }}>
                   {answeredCount} of {Math.max(0, totalQuestions)} confirmed
                 </MonoLabel>
-                <MonoLabel>{Math.round(progressPercent)}%</MonoLabel>
+                <MonoLabel sx={{ fontSize: 9.5 }}>{Math.round(progressPercent)}%</MonoLabel>
               </Stack>
-              <LinearProgress
-                variant="determinate"
-                value={progressPercent}
-                sx={{
-                  mt: 0.75,
-                  bgcolor: colors.rule,
-                  '& .MuiLinearProgress-bar': { bgcolor: colors.cobalt },
-                }}
-              />
+              <LinearProgress variant="determinate" value={progressPercent} sx={{ mt: 0.75 }} />
               <Typography
                 sx={{
-                  fontFamily: fonts.serif,
-                  fontSize: { xs: 27, sm: 34 },
-                  lineHeight: 1.12,
+                  fontSize: { xs: 19, sm: 22 },
+                  fontWeight: 500,
+                  lineHeight: 1.35,
+                  letterSpacing: '-0.01em',
                   mt: 2,
-                  maxWidth: '30ch',
+                  maxWidth: '34ch',
+                  color: colors.ink,
                 }}
               >
                 {currentQuestion
@@ -461,11 +457,14 @@ export function VoiceInterviewDialog({
                       sx={{
                         px: 1,
                         py: 0.5,
+                        borderRadius: '4px',
                         border: '1px solid',
                         borderColor: 'divider',
+                        bgcolor: colors.surfaceSubtle,
                         fontFamily: fonts.mono,
-                        fontSize: 9,
-                        letterSpacing: '0.04em',
+                        fontSize: 10,
+                        lineHeight: 1.5,
+                        color: 'text.secondary',
                       }}
                     >
                       {String.fromCharCode(65 + index)} · {option}
@@ -483,24 +482,35 @@ export function VoiceInterviewDialog({
                         height: 30,
                         display: 'grid',
                         placeItems: 'center',
+                        borderRadius: '4px',
                         border: '1px solid',
                         borderColor: 'divider',
-                        fontFamily: fonts.serif,
-                        fontSize: 18,
+                        bgcolor: '#ffffff',
+                        fontSize: 14,
+                        fontWeight: 600,
+                        color: colors.slate,
                       }}
                     >
                       {value}
                     </Box>
                   ))}
-                  <MonoLabel sx={{ ml: 0.5, fontSize: 8.5 }}>
+                  <Typography sx={{ ml: 0.5, fontSize: 11, color: 'text.secondary' }}>
                     Strongly disagree → strongly agree
-                  </MonoLabel>
+                  </Typography>
                 </Stack>
               ) : null}
             </Box>
           </Box>
 
-          <Box sx={{ border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
+          <Box
+            sx={{
+              border: '1px solid',
+              borderColor: 'divider',
+              borderRadius: '8px',
+              bgcolor: 'background.paper',
+              overflow: 'hidden',
+            }}
+          >
             <Box
               sx={{
                 px: 2,
@@ -513,34 +523,27 @@ export function VoiceInterviewDialog({
                 gap: 2,
               }}
             >
-              <MonoLabel>Transcript / live</MonoLabel>
-              <MonoLabel>{transcript.length} lines</MonoLabel>
+              <Typography sx={{ fontSize: 13, fontWeight: 600 }}>Transcript</Typography>
+              <MonoLabel sx={{ fontSize: 9.5 }}>{transcript.length} lines</MonoLabel>
             </Box>
             <Box
               sx={{
                 height: 260,
                 overflowY: 'auto',
-                bgcolor: colors.paperDeep,
+                bgcolor: colors.surfaceSubtle,
                 p: 2,
               }}
             >
               {transcript.length === 0 ? (
                 <Box sx={{ py: 2 }}>
-                  <Typography
-                    sx={{
-                      fontFamily: fonts.serif,
-                      fontSize: 26,
-                      lineHeight: 1.1,
-                      color: 'text.secondary',
-                    }}
-                  >
+                  <Typography sx={{ fontSize: 13.5, lineHeight: 1.7, color: 'text.secondary' }}>
                     The transcript will appear here as you talk.
                   </Typography>
                   <SignalTrace
                     seed={6}
-                    height={40}
-                    color={colors.rule}
-                    sx={{ mt: 2, maxWidth: 360 }}
+                    height={36}
+                    color={colors.spruce}
+                    sx={{ mt: 2, maxWidth: 340, opacity: 0.3 }}
                   />
                 </Box>
               ) : (
@@ -554,23 +557,24 @@ export function VoiceInterviewDialog({
                     >
                       <Box
                         sx={{
-                          width: 24,
-                          height: 24,
+                          width: 26,
+                          height: 26,
                           flexShrink: 0,
                           display: 'grid',
                           placeItems: 'center',
-                          bgcolor: line.role === 'assistant' ? 'primary.main' : 'secondary.main',
-                          color: colors.paper,
+                          borderRadius: '6px',
+                          bgcolor: line.role === 'assistant' ? colors.spruceSoft : colors.brandSoft,
+                          color: line.role === 'assistant' ? colors.spruceDark : colors.brandDark,
                         }}
                       >
                         {line.role === 'assistant' ? (
-                          <SmartToyIcon sx={{ fontSize: 14 }} />
+                          <SmartToyIcon sx={{ fontSize: 15 }} />
                         ) : (
-                          <PersonIcon sx={{ fontSize: 14 }} />
+                          <PersonIcon sx={{ fontSize: 15 }} />
                         )}
                       </Box>
                       <Box sx={{ minWidth: 0 }}>
-                        <MonoLabel sx={{ fontSize: 8, letterSpacing: '0.1em' }}>
+                        <MonoLabel sx={{ fontSize: 8.5, letterSpacing: '0.08em' }}>
                           {line.role === 'assistant' ? 'Interviewer' : 'You'}
                         </MonoLabel>
                         <Typography sx={{ mt: 0.15, fontSize: 13.5, lineHeight: 1.65 }}>
@@ -612,13 +616,14 @@ export function VoiceInterviewDialog({
                   onClick={toggleMute}
                   sx={{
                     border: '1px solid',
-                    borderColor: 'text.primary',
-                    '&:hover': { bgcolor: colors.paperDeep },
+                    borderColor: 'divider',
+                    bgcolor: '#ffffff',
+                    '&:hover': { bgcolor: colors.surfaceTint, borderColor: colors.border },
                   }}
                 >
                   {isMuted ? <MicOffIcon /> : <MicIcon />}
                 </IconButton>
-                <Typography sx={{ fontFamily: fonts.mono, fontSize: 9, color: 'text.secondary' }}>
+                <Typography sx={{ fontSize: 11.5, color: 'text.secondary' }}>
                   {isMuted
                     ? 'Microphone muted — the interviewer cannot hear you.'
                     : 'Live. You can interrupt the interviewer.'}
@@ -632,8 +637,8 @@ export function VoiceInterviewDialog({
             ) : null}
           </Stack>
 
-          <Box sx={{ pt: 1.25, borderTop: '1px dashed', borderColor: 'divider' }}>
-            <MonoLabel sx={{ fontSize: 8 }}>
+          <Box sx={{ pt: 1.25, borderTop: '1px solid', borderColor: 'divider' }}>
+            <MonoLabel sx={{ fontSize: 9 }}>
               Audio is never stored · Transcript and confirmed answers only
             </MonoLabel>
           </Box>

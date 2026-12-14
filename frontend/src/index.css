@@ -1,5 +1,4 @@
-/* The theme owns global color and type. This file keeps scrollbars and
-   selection inside the same ink-and-paper world before React mounts. */
+/* Global atmosphere for the Shidoka-aligned ExpertSignal shell. */
 html,
 body,
 #root {
@@ -8,17 +7,18 @@ body,
 
 body {
   margin: 0;
-  background-color: #f1ebdd;
+  background-color: #f8f9fa;
+  color: #2d3234;
 }
 
 ::selection {
-  background: #2036d0;
-  color: #fbf7ed;
+  background: #ddf0f3;
+  color: #193d4b;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #b9b29f #f1ebdd;
+  scrollbar-color: #b6bdc0 #edf1f2;
 }
 
 ::-webkit-scrollbar {
@@ -27,14 +27,26 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1ebdd;
+  background: #f5f6f6;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c9c1ae;
-  border: 2px solid #f1ebdd;
+  background: #c5cbd0;
+  border: 2px solid #f5f6f6;
+  border-radius: 8px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #171a1e;
+  background: #8a9298;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

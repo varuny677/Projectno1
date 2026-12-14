@@ -7,10 +7,10 @@ import { Alert, Box, Button, InputAdornment, Stack, TextField, Typography } from
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { MonoLabel, SignalMark, SignalTrace, Stamp } from '../components/ui'
+import { MonoLabel, Panel, SignalMark, Stamp } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { dashboardPathForRole } from '../lib/api'
-import { colors, fonts } from '../theme'
+import { colors, fonts, shadows } from '../theme'
 import type { Role } from '../types'
 
 const demoCredentials: Record<Role, { email: string; password: string }> = {
@@ -91,7 +91,7 @@ export function LoginPage() {
       sx={{
         minHeight: '100vh',
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', lg: '1.12fr 0.88fr' },
+        gridTemplateColumns: { xs: '1fr', lg: '1.1fr 0.9fr' },
         bgcolor: 'background.default',
       }}
     >
@@ -111,57 +111,69 @@ export function LoginPage() {
           sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2 }}
         >
           <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
-            <SignalMark size={36} />
+            <SignalMark size={38} />
             <Box>
               <Typography
                 sx={{
-                  fontFamily: fonts.serif,
-                  fontSize: 26,
-                  lineHeight: 0.9,
+                  fontSize: 22,
+                  fontWeight: 600,
+                  lineHeight: 1.05,
                   letterSpacing: '-0.02em',
+                  color: colors.ink,
                 }}
               >
-                Expert
-                <Box component="span" sx={{ fontStyle: 'italic', color: 'primary.main' }}>
-                  Signal
-                </Box>
+                Expert<span style={{ color: colors.spruce }}>Signal</span>
               </Typography>
-              <MonoLabel sx={{ fontSize: 8, letterSpacing: '0.2em', mt: 0.25 }}>
-                Field research instrument
+              <MonoLabel sx={{ fontSize: 9, letterSpacing: '0.1em', mt: 0.25 }}>
+                Private expert research
               </MonoLabel>
             </Box>
           </Stack>
-          <MonoLabel sx={{ display: { xs: 'none', sm: 'inline-block' }, fontSize: 9 }}>
-            Field edition / vol. 01
-          </MonoLabel>
-        </Stack>
-
-        <Box sx={{ mt: { xs: 7, md: 10 }, maxWidth: 760 }}>
-          <MonoLabel color="secondary.main">Private expert interviews</MonoLabel>
-          <Typography
-            variant="h1"
+          <Box
             sx={{
-              fontSize: { xs: 52, sm: 72, md: 88, xl: 96 },
-              lineHeight: 0.9,
-              mt: 2,
-              maxWidth: '12ch',
+              display: { xs: 'none', sm: 'inline-flex' },
+              alignItems: 'center',
+              gap: 0.75,
+              px: 1.25,
+              py: 0.4,
+              borderRadius: '999px',
+              bgcolor: colors.successSoft,
+              border: '1px solid #c4f3d6',
             }}
           >
-            Every expert
-            <br />
-            hears a{' '}
-            <Box component="span" sx={{ fontStyle: 'italic', color: 'primary.main' }}>
+            <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: colors.success }} />
+            <Typography sx={{ fontSize: 11.5, fontWeight: 500, color: '#0d4422' }}>
+              Demo workspace online
+            </Typography>
+          </Box>
+        </Stack>
+
+        <Box sx={{ mt: { xs: 6, md: 9 }, maxWidth: 720 }}>
+          <MonoLabel color="primary.main">Independent expert interviews</MonoLabel>
+          <Typography
+            component="h1"
+            sx={{
+              fontSize: { xs: 40, sm: 52, md: 62, xl: 68 },
+              fontWeight: 300,
+              lineHeight: 1.05,
+              letterSpacing: '-0.03em',
+              color: colors.ink,
+              mt: 2,
+              maxWidth: '15ch',
+            }}
+          >
+            Every expert hears a{' '}
+            <Box component="span" sx={{ color: 'primary.main' }}>
               different
-            </Box>
-            <br />
+            </Box>{' '}
             signal.
           </Typography>
           <Typography
             sx={{
-              mt: 3.5,
+              mt: 3,
               maxWidth: '56ch',
               fontSize: { xs: 15.5, md: 17 },
-              lineHeight: 1.75,
+              lineHeight: 1.7,
               color: 'text.secondary',
             }}
           >
@@ -169,74 +181,70 @@ export function LoginPage() {
             FDEs then read where experts genuinely agree — and where different experience leads to
             different realities.
           </Typography>
-
-          <Box sx={{ mt: 5, maxWidth: 700 }}>
-            <SignalTrace seed={11} height={52} color={colors.cobalt} />
-            <Box
-              sx={{
-                mt: 0.75,
-                pt: 1,
-                borderTop: '1px solid rgba(23,26,30,0.22)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                gap: 2,
-                flexWrap: 'wrap',
-              }}
-            >
-              <MonoLabel sx={{ fontSize: 8.5 }}>01 / Capture privately</MonoLabel>
-              <MonoLabel sx={{ fontSize: 8.5 }}>02 / Segment by experience</MonoLabel>
-              <MonoLabel sx={{ fontSize: 8.5 }}>03 / Compare honestly</MonoLabel>
-            </Box>
-          </Box>
-
-          <Box sx={{ mt: 6, borderTop: '1px solid', borderColor: 'text.primary', maxWidth: 700 }}>
-            {methodSteps.map((step, index) => (
-              <Box
-                key={step.title}
-                sx={{
-                  display: 'grid',
-                  gridTemplateColumns: '34px 1fr',
-                  gap: { xs: 1.5, sm: 2.5 },
-                  py: 2.35,
-                  borderBottom: '1px solid',
-                  borderColor: 'divider',
-                }}
-              >
-                <Typography
-                  sx={{
-                    fontFamily: fonts.mono,
-                    fontSize: 10,
-                    letterSpacing: '0.06em',
-                    color: 'text.secondary',
-                    pt: 0.4,
-                  }}
-                >
-                  0{index + 1}
-                </Typography>
-                <Box>
-                  <Typography sx={{ fontWeight: 600, fontSize: 15.5, lineHeight: 1.35 }}>
-                    {step.title}
-                  </Typography>
-                  <Typography
-                    sx={{
-                      mt: 0.5,
-                      color: 'text.secondary',
-                      fontSize: 13.5,
-                      lineHeight: 1.7,
-                      maxWidth: '54ch',
-                    }}
-                  >
-                    {step.description}
-                  </Typography>
-                </Box>
-              </Box>
-            ))}
-          </Box>
         </Box>
 
+        <Panel sx={{ mt: { xs: 4.5, md: 6 }, maxWidth: 720 }}>
+          {methodSteps.map((step, index) => (
+            <Box
+              key={step.title}
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: '32px 1fr',
+                gap: { xs: 1.5, sm: 2 },
+                px: { xs: 2.25, sm: 3 },
+                py: 2.25,
+                borderBottom: index < methodSteps.length - 1 ? '1px solid' : 'none',
+                borderColor: 'divider',
+              }}
+            >
+              <Box
+                aria-hidden
+                sx={{
+                  width: 26,
+                  height: 26,
+                  borderRadius: '6px',
+                  bgcolor: colors.spruceSoft,
+                  color: colors.spruceDark,
+                  display: 'grid',
+                  placeItems: 'center',
+                  fontFamily: fonts.mono,
+                  fontSize: 11,
+                  fontWeight: 500,
+                  mt: 0.25,
+                }}
+              >
+                0{index + 1}
+              </Box>
+              <Box>
+                <Typography sx={{ fontWeight: 600, fontSize: 15, lineHeight: 1.35 }}>
+                  {step.title}
+                </Typography>
+                <Typography
+                  sx={{
+                    mt: 0.5,
+                    color: 'text.secondary',
+                    fontSize: 13.5,
+                    lineHeight: 1.7,
+                    maxWidth: '54ch',
+                  }}
+                >
+                  {step.description}
+                </Typography>
+              </Box>
+            </Box>
+          ))}
+        </Panel>
+
         <Box sx={{ flexGrow: 1 }} />
-        <MonoLabel sx={{ mt: { xs: 6, md: 8 }, fontSize: 8.5, letterSpacing: '0.14em' }}>
-          A field instrument for FDEs & SMEs · No group call required
+        <MonoLabel
+          sx={{
+            mt: { xs: 5, md: 7 },
+            fontSize: 9.5,
+            letterSpacing: '0.08em',
+            color: 'text.disabled',
+          }}
+        >
+          A private instrument for FDEs and SMEs · No group call required
         </MonoLabel>
       </Box>
 
@@ -244,253 +252,218 @@ export function LoginPage() {
         component="aside"
         sx={{
           position: 'relative',
-          bgcolor: 'text.primary',
-          color: colors.bone,
+          bgcolor: colors.surfaceSubtle,
+          borderLeft: { lg: '1px solid' },
+          borderColor: { lg: colors.borderSoft },
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           px: { xs: 2.5, sm: 5, md: 6 },
-          py: { xs: 7, md: 8 },
+          py: { xs: 6, md: 8 },
           overflow: 'hidden',
         }}
       >
-        <Typography
+        <Box
           aria-hidden
           sx={{
             position: 'absolute',
-            right: { xs: -20, md: -10 },
-            bottom: { xs: -70, md: -50 },
-            fontFamily: fonts.serif,
-            fontSize: { xs: 250, md: 340 },
-            lineHeight: 0.7,
-            color: 'transparent',
-            WebkitTextStroke: '1px rgba(241,235,221,0.09)',
+            top: -120,
+            right: -120,
+            width: 320,
+            height: 320,
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(47,128,140,0.16) 0%, rgba(47,128,140,0) 68%)',
             pointerEvents: 'none',
-            userSelect: 'none',
           }}
-        >
-          01
-        </Typography>
-        <MonoLabel
+        />
+        <Box
+          aria-hidden
           sx={{
             position: 'absolute',
-            top: 40,
-            left: 22,
-            writingMode: 'vertical-rl',
-            transform: 'rotate(180deg)',
-            color: 'rgba(241,235,221,0.28)',
-            fontSize: 8.5,
-            display: { xs: 'none', lg: 'block' },
+            bottom: -140,
+            left: -110,
+            width: 300,
+            height: 300,
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(255,70,45,0.10) 0%, rgba(255,70,45,0) 70%)',
+            pointerEvents: 'none',
           }}
-        >
-          Field station — private channel
-        </MonoLabel>
+        />
 
         <Box sx={{ position: 'relative', width: 'min(430px, 100%)', zIndex: 1 }}>
-          <Stack
-            direction="row"
-            sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2 }}
-          >
-            <MonoLabel sx={{ color: 'rgba(241,235,221,0.5)' }}>Access / 02 portals</MonoLabel>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-              <Box sx={{ width: 6, height: 6, bgcolor: colors.vermilion }} />
-              <MonoLabel sx={{ color: 'rgba(241,235,221,0.5)', fontSize: 8.5 }}>Open</MonoLabel>
-            </Box>
-          </Stack>
-          <Typography
-            sx={{
-              fontFamily: fonts.serif,
-              fontSize: { xs: 44, md: 52 },
-              lineHeight: 0.95,
-              mt: 1.5,
-            }}
-          >
-            Sign in.
-          </Typography>
-          <Typography
-            sx={{ color: 'rgba(241,235,221,0.58)', mt: 1.25, fontSize: 13.5, lineHeight: 1.7 }}
-          >
-            FDE and SME accounts are separate. Choose the portal you were issued.
-          </Typography>
+          <Panel sx={{ p: { xs: 2.5, sm: 3.5 }, boxShadow: shadows.raised, overflow: 'visible' }}>
+            <Stack
+              direction="row"
+              sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2 }}
+            >
+              <Box>
+                <MonoLabel color="primary.main">Access</MonoLabel>
+                <Typography
+                  sx={{
+                    fontSize: { xs: 26, md: 29 },
+                    fontWeight: 500,
+                    letterSpacing: '-0.02em',
+                    lineHeight: 1.15,
+                    mt: 0.5,
+                  }}
+                >
+                  Sign in to your workspace
+                </Typography>
+              </Box>
+              <Stamp label="Demo" color={colors.brand} solid sx={{ flexShrink: 0 }} />
+            </Stack>
+            <Typography sx={{ color: 'text.secondary', mt: 1, fontSize: 13, lineHeight: 1.65 }}>
+              FDE and SME accounts are separate. Choose the portal you were issued.
+            </Typography>
 
-          <Box sx={{ position: 'relative', mt: 3.5 }}>
             <Box
-              aria-hidden
+              role="group"
+              aria-label="Choose portal"
               sx={{
-                position: 'absolute',
-                inset: 0,
-                transform: 'translate(9px, 9px)',
-                border: '1px solid rgba(241,235,221,0.42)',
-              }}
-            />
-            <Box
-              sx={{
-                position: 'relative',
-                bgcolor: colors.paper,
-                color: 'text.primary',
+                mt: 2.5,
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: 1,
+                p: 0.5,
+                bgcolor: colors.surfaceTint,
                 border: '1px solid',
-                borderColor: 'text.primary',
-                p: { xs: 2.25, sm: 3 },
+                borderColor: colors.borderSoft,
+                borderRadius: '8px',
               }}
             >
-              <Stamp
-                label="Demo access"
-                color={colors.vermilion}
-                rotate={-3}
-                sx={{ position: 'absolute', top: -10, right: 14, bgcolor: colors.paper }}
-              />
-
-              <Box
-                sx={{
-                  mt: 0.75,
-                  display: 'grid',
-                  gridTemplateColumns: '1fr 1fr',
-                  border: '1px solid',
-                  borderColor: 'text.primary',
-                }}
-              >
-                {(Object.keys(portals) as Role[]).map((key, index) => {
-                  const item = portals[key]
-                  const Icon = item.icon
-                  const active = portal === key
-                  return (
-                    <Box
-                      key={key}
-                      component="button"
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => selectPortal(key)}
-                      sx={{
-                        all: 'unset',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 1.1,
-                        p: 1.5,
-                        borderRight: index === 0 ? '1px solid' : 'none',
-                        borderColor: 'text.primary',
-                        bgcolor: active ? 'text.primary' : 'transparent',
-                        color: active ? 'background.paper' : 'text.primary',
-                        '&:hover': { bgcolor: active ? 'text.primary' : colors.paperDeep },
-                        '&:focus-visible': {
-                          outline: '2px solid',
-                          outlineColor: 'primary.main',
-                          outlineOffset: 2,
-                        },
-                      }}
-                    >
-                      <Icon sx={{ fontSize: 20 }} />
-                      <Box sx={{ textAlign: 'left', minWidth: 0 }}>
-                        <Typography sx={{ fontWeight: 700, fontSize: 14, lineHeight: 1.2 }}>
-                          {item.name}
-                        </Typography>
-                        <Typography
-                          sx={{
-                            fontFamily: fonts.mono,
-                            fontSize: 8,
-                            letterSpacing: '0.08em',
-                            textTransform: 'uppercase',
-                            opacity: 0.58,
-                            mt: 0.25,
-                          }}
-                        >
-                          {item.note}
-                        </Typography>
-                      </Box>
+              {(Object.keys(portals) as Role[]).map((key) => {
+                const item = portals[key]
+                const Icon = item.icon
+                const active = portal === key
+                return (
+                  <Box
+                    key={key}
+                    component="button"
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => selectPortal(key)}
+                    sx={{
+                      all: 'unset',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1.1,
+                      p: 1.25,
+                      borderRadius: '6px',
+                      border: '1px solid',
+                      borderColor: active ? colors.spruce : 'transparent',
+                      bgcolor: active ? '#ffffff' : 'transparent',
+                      color: active ? colors.spruceDeep : 'text.primary',
+                      boxShadow: active ? '0px 1px 2px rgba(21,25,29,0.10)' : 'none',
+                      transition:
+                        'background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease',
+                      '&:hover': { bgcolor: active ? '#ffffff' : 'rgba(255,255,255,0.7)' },
+                      '&:focus-visible': {
+                        outline: '2px solid',
+                        outlineColor: 'primary.light',
+                        outlineOffset: 2,
+                      },
+                    }}
+                  >
+                    <Icon
+                      sx={{ fontSize: 20, color: active ? 'primary.main' : 'text.secondary' }}
+                    />
+                    <Box sx={{ textAlign: 'left', minWidth: 0 }}>
+                      <Typography sx={{ fontWeight: 600, fontSize: 13.5, lineHeight: 1.2 }}>
+                        {item.name}
+                      </Typography>
+                      <Typography sx={{ fontSize: 11, color: 'text.secondary', mt: 0.2 }}>
+                        {item.note}
+                      </Typography>
                     </Box>
-                  )
-                })}
-              </Box>
-
-              <Box
-                component="form"
-                onSubmit={handleSubmit}
-                sx={{ display: 'grid', gap: 2, mt: 2.5 }}
-              >
-                <TextField
-                  label="Email"
-                  type="email"
-                  size="small"
-                  autoComplete="username"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  required
-                  slotProps={{
-                    input: {
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <MailIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                />
-                <TextField
-                  label="Password"
-                  type="password"
-                  size="small"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  required
-                  slotProps={{
-                    input: {
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <LockIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                />
-                {error ? <Alert severity="error">{error}</Alert> : null}
-                <Button
-                  type="submit"
-                  variant="contained"
-                  size="large"
-                  endIcon={<ArrowForwardIcon />}
-                  disabled={isSubmitting}
-                  sx={{ mt: 0.5, justifyContent: 'space-between', px: 2.5 }}
-                >
-                  {isSubmitting
-                    ? 'Signing in…'
-                    : 'Enter ' + (portal === 'fde' ? 'FDE' : 'SME') + ' portal'}
-                </Button>
-              </Box>
-
-              <Box
-                sx={{
-                  mt: 2.5,
-                  pt: 1.75,
-                  borderTop: '1px solid',
-                  borderColor: 'divider',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  gap: 2,
-                  flexWrap: 'wrap',
-                }}
-              >
-                <MonoLabel sx={{ fontSize: 8.5 }}>Iteration 01 / demo credentials</MonoLabel>
-                <MonoLabel sx={{ fontSize: 8.5, color: 'text.disabled' }}>
-                  Scoped token session
-                </MonoLabel>
-              </Box>
+                  </Box>
+                )
+              })}
             </Box>
-          </Box>
+
+            <Box
+              component="form"
+              onSubmit={handleSubmit}
+              sx={{ display: 'grid', gap: 1.75, mt: 2.5 }}
+            >
+              <TextField
+                label="Email"
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <MailIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+              />
+              <TextField
+                label="Password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <LockIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+              />
+              {error ? <Alert severity="error">{error}</Alert> : null}
+              <Button
+                type="submit"
+                variant="contained"
+                size="large"
+                endIcon={<ArrowForwardIcon />}
+                disabled={isSubmitting}
+                sx={{ mt: 0.5, width: '100%' }}
+              >
+                {isSubmitting
+                  ? 'Signing in…'
+                  : 'Enter ' + (portal === 'fde' ? 'FDE' : 'SME') + ' portal'}
+              </Button>
+            </Box>
+
+            <Box
+              sx={{
+                mt: 2.5,
+                pt: 1.75,
+                borderTop: '1px solid',
+                borderColor: 'divider',
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: 2,
+                flexWrap: 'wrap',
+              }}
+            >
+              <MonoLabel sx={{ fontSize: 9 }}>Demo credentials pre-filled</MonoLabel>
+              <MonoLabel sx={{ fontSize: 9, color: 'text.disabled' }}>
+                Scoped token session
+              </MonoLabel>
+            </Box>
+          </Panel>
 
           <Typography
             sx={{
-              mt: 2.5,
-              fontFamily: fonts.mono,
-              fontSize: 9,
-              lineHeight: 1.8,
-              letterSpacing: '0.04em',
-              color: 'rgba(241,235,221,0.4)',
-              textTransform: 'uppercase',
+              mt: 2,
+              fontSize: 11.5,
+              lineHeight: 1.65,
+              color: 'text.disabled',
+              textAlign: 'center',
             }}
           >
-            Demo credentials are pre-filled. Real sign-up and password reset arrive in a later
-            iteration.
+            Demo accounts only. Real sign-up and password reset arrive in a later iteration.
           </Typography>
         </Box>
       </Box>
