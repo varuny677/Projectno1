@@ -2,6 +2,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import HowToVoteIcon from '@mui/icons-material/HowToVote'
 import ScheduleIcon from '@mui/icons-material/Schedule'
 import SendIcon from '@mui/icons-material/Send'
+import MicIcon from '@mui/icons-material/Mic'
 import {
   Alert,
   Avatar,
@@ -28,6 +29,7 @@ import {
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { AppHeader } from '../components/AppHeader'
+import { VoiceInterviewDialog } from '../components/VoiceInterviewDialog'
 import { useAuth } from '../context/AuthContext'
 import { fetchAssessments, submitAssessment } from '../lib/api'
 import type { AiToolExperience, Assessment } from '../types'
@@ -58,6 +60,7 @@ export function SmeDashboard() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
+  const [isVoiceOpen, setIsVoiceOpen] = useState(false)
 
   const loadAssessments = useCallback(async () => {
     setIsLoading(true)
@@ -266,14 +269,46 @@ export function SmeDashboard() {
                 </Stack>
               ) : (
                 <Box component="form" onSubmit={handleSubmit} sx={{ display: 'grid', gap: 3 }}>
-                  <Box>
-                    <Typography variant="h5" sx={{ fontWeight: 560, lineHeight: 1.2 }}>
-                      {selected.title}
-                    </Typography>
-                    <Typography color="text.secondary" sx={{ mt: 1, lineHeight: 1.65 }}>
-                      {selected.description}
-                    </Typography>
-                  </Box>
+                  <Stack
+                    direction="row"
+                    spacing={2}
+                    sx={{
+                      alignItems: 'flex-start',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <Box sx={{ flexGrow: 1, minWidth: 260 }}>
+                      <Typography variant="h5" sx={{ fontWeight: 560, lineHeight: 1.2 }}>
+                        {selected.title}
+                      </Typography>
+                      <Typography color="text.secondary" sx={{ mt: 1, lineHeight: 1.65 }}>
+                        {selected.description}
+                      </Typography>
+                    </Box>
+                    <Button
+                      variant="outlined"
+                      color="secondary"
+                      startIcon={<MicIcon />}
+                      onClick={() => {
+                        const numericYears = Number(yearsExperience)
+                        if (
+                          !Number.isInteger(numericYears) ||
+                          numericYears < 0 ||
+                          numericYears > 60
+                        ) {
+                          setError(
+                            'Confirm your years of experience above first — voice mode uses it for weighting, just like the typed form.',
+                          )
+                          return
+                        }
+                        setError('')
+                        setIsVoiceOpen(true)
+                      }}
+                    >
+                      Voice mode
+                    </Button>
+                  </Stack>
 
                   <Stack spacing={1}>
                     <Stack
@@ -421,6 +456,29 @@ export function SmeDashboard() {
           </Box>
         </Stack>
       </Container>
+
+      <VoiceInterviewDialog
+        open={isVoiceOpen}
+        assessment={selected ?? null}
+        yearsExperience={Number(yearsExperience) || 0}
+        aiToolExperience={aiToolExperience}
+        onClose={() => setIsVoiceOpen(false)}
+        onAnswersUpdate={(draftAnswers) =>
+          setAnswers((current) => {
+            const next = { ...current }
+            for (const [questionId, value] of Object.entries(draftAnswers)) {
+              next[questionId] = String(value)
+            }
+            return next
+          })
+        }
+        onSubmitted={() => {
+          setIsVoiceOpen(false)
+          setAnswers({})
+          setSuccessMessage('Thank you — your voice interview responses were recorded privately.')
+          void loadAssessments().then(() => setSelectedId(''))
+        }}
+      />
     </Box>
   )
 }

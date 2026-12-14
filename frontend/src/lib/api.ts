@@ -3,6 +3,7 @@ import type {
   Assessment,
   AssessmentSummary,
   CreateAssessmentInput,
+  CreateVoiceSessionResponse,
   GeneratedQuestionnaireDraft,
   StoryDesign,
   PublicUser,
@@ -125,4 +126,20 @@ export async function generateQuestionnaireFromStory(id: string): Promise<{
     method: 'POST',
     body: JSON.stringify({}),
   })
+}
+
+export async function createVoiceSession(
+  assessmentId: string,
+  yearsExperience: number,
+  aiToolExperience: NonNullable<PublicUser['aiToolExperience']>,
+): Promise<CreateVoiceSessionResponse> {
+  return request('/api/voice/sessions', {
+    method: 'POST',
+    body: JSON.stringify({ assessmentId, yearsExperience, aiToolExperience }),
+  })
+}
+
+export function voiceWebSocketUrl(ticket: string): string {
+  const apiBase = API_BASE_URL.replace(/^http/, 'ws')
+  return apiBase + '/api/voice/live?ticket=' + encodeURIComponent(ticket)
 }

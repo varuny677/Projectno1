@@ -65,3 +65,26 @@ declare global {
 }
 
 export {}
+
+export interface VoiceTranscriptEntry {
+  role: 'sme' | 'assistant' | 'system'
+  text: string
+  at: string
+}
+
+export interface VoiceSession {
+  id: string
+  smeId: string
+  assessmentId: string
+  provider: string
+  model: string
+  status: 'active' | 'completed' | 'ended' | 'error'
+  currentQuestionId: string | null
+  yearsExperience: number
+  aiToolExperience: AiToolExperience
+  draftAnswers: Record<string, AnswerValue>
+  transcript: VoiceTranscriptEntry[]
+  createdAt: string
+  updatedAt: string
+  endedAt: string | null
+}

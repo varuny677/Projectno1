@@ -47,6 +47,22 @@ db.exec(
     "  submitted_at TEXT NOT NULL DEFAULT (datetime('now')),",
     '  UNIQUE (assessment_id, sme_id)',
     ');',
+    'CREATE TABLE IF NOT EXISTS voice_sessions (',
+    '  id TEXT PRIMARY KEY,',
+    '  sme_id TEXT NOT NULL REFERENCES users(id),',
+    '  assessment_id TEXT NOT NULL REFERENCES assessments(id) ON DELETE CASCADE,',
+    '  provider TEXT NOT NULL DEFAULT ' + "'gemini-live'" + ',',
+    '  model TEXT NOT NULL,',
+    '  status TEXT NOT NULL DEFAULT ' + "'active'" + ',',
+    '  current_question_id TEXT,',
+    '  years_experience INTEGER NOT NULL DEFAULT 0,',
+    "  ai_tool_experience TEXT NOT NULL DEFAULT 'basic',",
+    '  draft_answers_json TEXT NOT NULL DEFAULT ' + "'{}'" + ',',
+    '  transcript_json TEXT NOT NULL DEFAULT ' + "'[]'" + ',',
+    "  created_at TEXT NOT NULL DEFAULT (datetime('now')),",
+    "  updated_at TEXT NOT NULL DEFAULT (datetime('now')),",
+    '  ended_at TEXT',
+    ');',
     'CREATE TABLE IF NOT EXISTS answers (',
     '  submission_id TEXT NOT NULL REFERENCES submissions(id) ON DELETE CASCADE,',
     '  question_id TEXT NOT NULL,',
@@ -69,4 +85,14 @@ if (!assessmentColumnNames.has('ado_story_title')) {
 }
 if (!assessmentColumnNames.has('ado_source')) {
   db.exec('ALTER TABLE assessments ADD COLUMN ado_source TEXT')
+}
+
+// Additive migration for voice profile columns on older databases.
+const voiceColumnRows = db.prepare('PRAGMA table_info(voice_sessions)').all() as { name: string }[]
+const voiceColumnNames = new Set(voiceColumnRows.map((row) => row.name))
+if (!voiceColumnNames.has('years_experience')) {
+  db.exec('ALTER TABLE voice_sessions ADD COLUMN years_experience INTEGER NOT NULL DEFAULT 0')
+}
+if (!voiceColumnNames.has('ai_tool_experience')) {
+  db.exec("ALTER TABLE voice_sessions ADD COLUMN ai_tool_experience TEXT NOT NULL DEFAULT 'basic'")
 }

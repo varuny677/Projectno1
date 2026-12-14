@@ -52,6 +52,16 @@ Stack: Express + TypeScript (strict) + SQLite via better-sqlite3 (`backend/packa
   Routes: `GET /api/ado/hierarchy`, `GET /api/ado/stories/:id/design`,
   `POST /api/ado/stories/:id/generate-questionnaire` (all FDE-only). Assessments can carry
   `adoStoryId/adoStoryTitle/adoSource` for traceability.
+- Voice mode (SME only, optional): Gemini Live speech-to-speech via a backend WebSocket bridge
+  (`backend/src/voice/geminiBridge.ts`, browser ↔ bridge ↔ Gemini; key in `backend/.env` only as
+  `GEMINI_API_KEY`, model `GEMINI_LIVE_MODEL` default `gemini-3.8-live`). Session state and tools live in
+  `backend/src/voice/sessionService.ts` (`get_current_question`, `search_question_context`,
+  `record_answer` — confirmed answers only, server-validated — `complete_questionnaire`);
+  sessions/transcripts/draft answers persist in the `voice_sessions` SQLite table (no raw audio stored).
+  Endpoints: `POST /api/voice/sessions` (SME, mints a 60s one-time ticket), `GET /api/voice/sessions/:id`,
+  `POST /api/voice/sessions/:id/end`; socket at `GET /api/voice/live?ticket=...` (upgrade).
+  Frontend: `VoiceInterviewDialog` + AudioWorklet PCM16 capture (`public/audio-worklet/`). Without a key the
+  API returns 503 and the typed form remains the fallback.
   Tables: users, assessments, questions, submissions, answers. Prepared statements only.
 - Auth: bcrypt password hashes, JWT bearer tokens (8h), `requireRole('fde' | 'sme')` guards.
   Iteration-1 seeded demo users (replace before real use): `fde@demo.local` / `Fde@123` (FDE),

@@ -18,6 +18,11 @@ export const config = {
     apiVersion: process.env.ADO_API_VERSION ?? '7.1',
     attachmentMaxChars: Number(process.env.ADO_ATTACHMENT_MAX_CHARS ?? 12000),
   },
+  gemini: {
+    apiKey: process.env.GEMINI_API_KEY ?? '',
+    liveModel: process.env.GEMINI_LIVE_MODEL ?? 'gemini-3.8-live',
+    voiceName: process.env.GEMINI_VOICE_NAME ?? 'Kore',
+  },
   openRouter: {
     apiKey: process.env.OPENROUTER_API_KEY ?? '',
     baseUrl: (process.env.OPENROUTER_BASE_URL ?? 'https://openrouter.ai/api/v1').replace(/\/$/, ''),

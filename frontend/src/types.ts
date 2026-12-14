@@ -133,3 +133,29 @@ export interface AdoHierarchyResponse {
   source: 'demo' | 'ado'
   epics: AdoTreeNode[]
 }
+
+export interface VoiceQuestionState {
+  questionId: string
+  type: QuestionType
+  text: string
+  options: string[]
+  index: number
+  total: number
+}
+
+export interface VoiceSessionState {
+  sessionId: string
+  status: string
+  currentQuestion: VoiceQuestionState | null
+  draftAnswers: Record<string, string | number>
+  answeredCount: number
+  totalQuestions: number
+}
+
+export interface CreateVoiceSessionResponse {
+  sessionId: string
+  ticket: string
+  model: string
+  wsPath: string
+  ticketExpiresInSeconds: number
+}

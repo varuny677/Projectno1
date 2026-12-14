@@ -13,6 +13,8 @@ import type {
   Role,
   StoredUser,
   Submission,
+  VoiceSession,
+  VoiceTranscriptEntry,
 } from './types'
 
 interface UserRow {
@@ -384,4 +386,108 @@ export function seedDatabase(): void {
       fde.id,
     )
   }
+}
+
+interface VoiceSessionRow {
+  id: string
+  sme_id: string
+  assessment_id: string
+  provider: string
+  model: string
+  status: VoiceSession['status']
+  current_question_id: string | null
+  years_experience: number
+  ai_tool_experience: AiToolExperience
+  draft_answers_json: string
+  transcript_json: string
+  created_at: string
+  updated_at: string
+  ended_at: string | null
+}
+
+function toVoiceSession(row: VoiceSessionRow): VoiceSession {
+  return {
+    id: row.id,
+    smeId: row.sme_id,
+    assessmentId: row.assessment_id,
+    provider: row.provider,
+    model: row.model,
+    status: row.status,
+    currentQuestionId: row.current_question_id,
+    yearsExperience: row.years_experience,
+    aiToolExperience: row.ai_tool_experience,
+    draftAnswers: JSON.parse(row.draft_answers_json) as Record<string, AnswerValue>,
+    transcript: JSON.parse(row.transcript_json) as VoiceTranscriptEntry[],
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    endedAt: row.ended_at,
+  }
+}
+
+export function createVoiceSession(input: {
+  smeId: string
+  assessmentId: string
+  model: string
+  firstQuestionId: string | null
+  yearsExperience: number
+  aiToolExperience: AiToolExperience
+}): VoiceSession {
+  const id = crypto.randomUUID()
+  db.prepare(
+    'INSERT INTO voice_sessions (id, sme_id, assessment_id, model, current_question_id, years_experience, ai_tool_experience) VALUES (?, ?, ?, ?, ?, ?, ?)',
+  ).run(
+    id,
+    input.smeId,
+    input.assessmentId,
+    input.model,
+    input.firstQuestionId,
+    input.yearsExperience,
+    input.aiToolExperience,
+  )
+  const created = getVoiceSession(id)
+  if (!created) throw new Error('Failed to create voice session')
+  return created
+}
+
+export function getVoiceSession(id: string): VoiceSession | undefined {
+  const row = db.prepare('SELECT * FROM voice_sessions WHERE id = ?').get(id) as
+    VoiceSessionRow | undefined
+  return row ? toVoiceSession(row) : undefined
+}
+
+export function hasActiveVoiceSession(smeId: string, assessmentId: string): boolean {
+  const row = db
+    .prepare(
+      "SELECT id FROM voice_sessions WHERE sme_id = ? AND assessment_id = ? AND status = 'active'",
+    )
+    .get(smeId, assessmentId)
+  return Boolean(row)
+}
+
+export function updateVoiceSessionState(
+  id: string,
+  patch: {
+    currentQuestionId: string | null
+    draftAnswers: Record<string, AnswerValue>
+    transcript: VoiceTranscriptEntry[]
+  },
+): void {
+  db.prepare(
+    'UPDATE voice_sessions SET current_question_id = ?, draft_answers_json = ?, transcript_json = ?, updated_at = ? WHERE id = ?',
+  ).run(
+    patch.currentQuestionId,
+    JSON.stringify(patch.draftAnswers),
+    JSON.stringify(patch.transcript),
+    new Date().toISOString(),
+    id,
+  )
+}
+
+export function finishVoiceSession(id: string, status: 'completed' | 'ended' | 'error'): void {
+  db.prepare('UPDATE voice_sessions SET status = ?, ended_at = ?, updated_at = ? WHERE id = ?').run(
+    status,
+    new Date().toISOString(),
+    new Date().toISOString(),
+    id,
+  )
 }

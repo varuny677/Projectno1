@@ -7,6 +7,7 @@ import { HttpError } from './errors'
 import { aiRouter } from './routes/ai'
 import { adoRouter } from './routes/ado'
 import { assessmentsRouter } from './routes/assessments'
+import { voiceRouter } from './routes/voice'
 import { authRouter } from './routes/auth'
 import type { NextFunction, Request, Response } from 'express'
 
@@ -23,6 +24,7 @@ export function createApp() {
   app.use('/api/assessments', assessmentsRouter)
   app.use('/api/ai', aiRouter)
   app.use('/api/ado', adoRouter)
+  app.use('/api/voice', voiceRouter)
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Route not found' })
