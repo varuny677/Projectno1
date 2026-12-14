@@ -6,6 +6,9 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import InsightsIcon from '@mui/icons-material/Insights'
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt'
 import PublishIcon from '@mui/icons-material/Publish'
+import GroupsIcon from '@mui/icons-material/Groups'
+import OpenInNewIcon from '@mui/icons-material/OpenInNew'
+import RefreshIcon from '@mui/icons-material/Refresh'
 import AccountTreeIcon from '@mui/icons-material/AccountTree'
 import ArticleIcon from '@mui/icons-material/Article'
 import CategoryIcon from '@mui/icons-material/Category'
@@ -48,9 +51,12 @@ import {
   createAssessment,
   fetchAssessments,
   fetchAdoHierarchy,
+  fetchMeetingInsights,
   fetchStoryDesign,
+  fetchTeamsMeetings,
   fetchSummary,
   generateQuestionnaireDraft,
+  generateQuestionnaireFromMeeting,
   generateQuestionnaireFromStory,
   pingAi,
 } from '../lib/api'
@@ -60,7 +66,9 @@ import type {
   AssessmentStatus,
   AssessmentSummary,
   QuestionDraft,
+  MeetingInsights,
   StoryDesign,
+  TeamsMeeting,
 } from '../types'
 
 const emptyQuestion: QuestionDraft = { type: 'statement', text: '', optionsText: '' }
@@ -87,6 +95,13 @@ function fileIcon(fileName: string) {
 
 type SegmentView = 'overall' | 'experience' | 'ai'
 
+function formatMeetingDateTime(value: string): string {
+  const date = new Date(value)
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+}
+
 export function FdeDashboard() {
   const [assessments, setAssessments] = useState<Assessment[]>([])
   const [summary, setSummary] = useState<AssessmentSummary | null>(null)
@@ -105,6 +120,20 @@ export function FdeDashboard() {
   const [generateError, setGenerateError] = useState('')
   const [generateSuccess, setGenerateSuccess] = useState('')
   const [segmentView, setSegmentView] = useState<SegmentView>('overall')
+  const [teamsSource, setTeamsSource] = useState<'demo' | 'graph'>('demo')
+  const [meetings, setMeetings] = useState<TeamsMeeting[]>([])
+  const [selectedMeetingId, setSelectedMeetingId] = useState('')
+  const [meetingInsights, setMeetingInsights] = useState<MeetingInsights | null>(null)
+  const [isLoadingMeetings, setIsLoadingMeetings] = useState(true)
+  const [isLoadingInsights, setIsLoadingInsights] = useState(false)
+  const [teamsError, setTeamsError] = useState('')
+  const [teamsSuccess, setTeamsSuccess] = useState('')
+  const [isGeneratingFromMeeting, setIsGeneratingFromMeeting] = useState(false)
+  const [attachedMeeting, setAttachedMeeting] = useState<{
+    id: string
+    title: string
+    source: 'demo' | 'graph'
+  } | null>(null)
   const [adoSource, setAdoSource] = useState<'demo' | 'ado'>('demo')
   const [epics, setEpics] = useState<AdoTreeNode[]>([])
   const [expandedIds, setExpandedIds] = useState<string[]>([])
@@ -157,6 +186,45 @@ export function FdeDashboard() {
   useEffect(() => {
     void loadAdoHierarchy()
   }, [loadAdoHierarchy])
+
+  const loadTeamsMeetings = useCallback(async () => {
+    setIsLoadingMeetings(true)
+    setTeamsError('')
+    try {
+      const result = await fetchTeamsMeetings()
+      setTeamsSource(result.source)
+      setMeetings(result.meetings)
+    } catch (meetingsError) {
+      setTeamsError(
+        meetingsError instanceof Error ? meetingsError.message : 'Could not load Teams meetings',
+      )
+    } finally {
+      setIsLoadingMeetings(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadTeamsMeetings()
+  }, [loadTeamsMeetings])
+
+  async function selectMeeting(id: string) {
+    setSelectedMeetingId(id)
+    setMeetingInsights(null)
+    setTeamsError('')
+    setTeamsSuccess('')
+    setIsLoadingInsights(true)
+    try {
+      setMeetingInsights(await fetchMeetingInsights(id))
+    } catch (insightsError) {
+      setTeamsError(
+        insightsError instanceof Error
+          ? insightsError.message
+          : 'Could not fetch the facilitator summary',
+      )
+    } finally {
+      setIsLoadingInsights(false)
+    }
+  }
 
   async function selectStory(id: string) {
     setSelectedStoryId(id)
@@ -252,6 +320,13 @@ export function FdeDashboard() {
               adoStoryId: attachedStory.id,
               adoStoryTitle: attachedStory.title,
               adoSource: attachedStory.source,
+            }
+          : {}),
+        ...(attachedMeeting
+          ? {
+              teamsMeetingId: attachedMeeting.id,
+              teamsMeetingTitle: attachedMeeting.title,
+              teamsSource: attachedMeeting.source,
             }
           : {}),
         questions: questions.map((question) => ({
@@ -400,6 +475,54 @@ export function FdeDashboard() {
         </Collapse>
       </Box>
     )
+  }
+
+  const selectedMeeting = meetings.find((meeting) => meeting.id === selectedMeetingId) ?? null
+
+  // The facilitator summary becomes questionnaire context exactly like an
+  // ADO story packet; the draft still lands in the create form for review.
+  async function handleGenerateFromMeeting() {
+    if (!selectedMeeting) return
+    setTeamsError('')
+    setTeamsSuccess('')
+    setGenerateError('')
+    setGenerateSuccess('')
+    setIsGeneratingFromMeeting(true)
+    try {
+      const result = await generateQuestionnaireFromMeeting(selectedMeeting.id)
+      setTitle(result.draft.title)
+      setDescription(result.draft.description)
+      setQuestions(
+        result.draft.questions.map((question) => ({
+          type: question.type,
+          text: question.text,
+          optionsText: question.options.join(', '),
+        })),
+      )
+      setAttachedMeeting(result.meeting)
+      setGenerateSuccess(
+        'AI draft from Teams meeting "' +
+          result.meeting.title +
+          '" loaded below (' +
+          result.model +
+          '). Review before creating.',
+      )
+      setTeamsSuccess(
+        'Questionnaire draft generated from the facilitator summary of "' +
+          result.meeting.title +
+          '" (' +
+          result.notesUsed +
+          ' notes). Scroll to the create form, review, and publish.',
+      )
+    } catch (meetingGenerateError) {
+      setTeamsError(
+        meetingGenerateError instanceof Error
+          ? meetingGenerateError.message
+          : 'Could not generate from meeting summary',
+      )
+    } finally {
+      setIsGeneratingFromMeeting(false)
+    }
   }
 
   const totalSubmissions = assessments.reduce(
@@ -1137,6 +1260,345 @@ export function FdeDashboard() {
                           : 'Generate questionnaire from this story'}
                       </Button>
                     </Box>
+                  </Stack>
+                )}
+              </Box>
+            </Box>
+          </Paper>
+
+          <Paper variant="outlined" sx={{ p: { xs: 3, md: 4 }, bgcolor: 'background.paper' }}>
+            <Stack
+              direction="row"
+              spacing={2}
+              sx={{ alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap' }}
+            >
+              <Box>
+                <Typography
+                  variant="overline"
+                  color="secondary.main"
+                  sx={{ fontWeight: 700, letterSpacing: '0.14em' }}
+                >
+                  Microsoft Teams · Facilitator
+                </Typography>
+                <Typography variant="h6">Meeting summaries</Typography>
+                <Typography
+                  color="text.secondary"
+                  sx={{ mt: 0.75, maxWidth: 680, lineHeight: 1.65 }}
+                >
+                  Pull only the facilitator AI summary (notes and action items) from a scheduled
+                  meeting — not chat or documents — and use it as context to generate the
+                  questionnaire.
+                </Typography>
+              </Box>
+              <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                <Chip
+                  label={teamsSource === 'demo' ? 'Demo data' : 'Connected to Microsoft Graph'}
+                  color={teamsSource === 'demo' ? 'warning' : 'success'}
+                  variant="outlined"
+                />
+                <IconButton aria-label="Refresh meetings" onClick={() => void loadTeamsMeetings()}>
+                  <RefreshIcon />
+                </IconButton>
+              </Stack>
+            </Stack>
+
+            {teamsError ? (
+              <Alert severity="error" sx={{ mt: 2 }}>
+                {teamsError}
+              </Alert>
+            ) : null}
+            {teamsSuccess ? (
+              <Alert severity="success" sx={{ mt: 2 }}>
+                {teamsSuccess}
+              </Alert>
+            ) : null}
+
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', lg: '0.92fr 1.08fr' },
+                gap: 3,
+                alignItems: 'start',
+                mt: 3,
+              }}
+            >
+              <Paper variant="outlined" sx={{ p: 2, bgcolor: '#fbf8f1' }}>
+                <Typography
+                  variant="subtitle2"
+                  color="text.secondary"
+                  sx={{ fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}
+                >
+                  Recent scheduled meetings
+                </Typography>
+                {isLoadingMeetings ? (
+                  <Typography color="text.secondary" sx={{ mt: 2 }}>
+                    Loading meetings…
+                  </Typography>
+                ) : meetings.length === 0 ? (
+                  <Typography color="text.secondary" sx={{ mt: 2 }}>
+                    No recent Teams meetings found.
+                  </Typography>
+                ) : (
+                  <List disablePadding sx={{ mt: 1 }}>
+                    {meetings.map((meeting) => {
+                      const isSelected = selectedMeetingId === meeting.id
+                      return (
+                        <ListItemButton
+                          key={meeting.id}
+                          selected={isSelected}
+                          onClick={() => void selectMeeting(meeting.id)}
+                          sx={{
+                            borderLeft: '4px solid',
+                            borderColor: isSelected ? 'primary.main' : 'transparent',
+                            borderRadius: 1,
+                            mb: 0.5,
+                            '&.Mui-selected': { bgcolor: '#e3ede8' },
+                          }}
+                        >
+                          <ListItemText
+                            primary={meeting.subject}
+                            slotProps={{ primary: { sx: { fontWeight: 620, fontSize: 14 } } }}
+                            secondary={
+                              formatMeetingDateTime(meeting.startDateTime) +
+                              (meeting.organizerDisplayName
+                                ? ' · ' + meeting.organizerDisplayName
+                                : '')
+                            }
+                          />
+                          <Chip
+                            size="small"
+                            label={
+                              meeting.insightsStatus === 'available'
+                                ? 'Summary ready'
+                                : meeting.insightsStatus === 'pending'
+                                  ? 'Summary pending'
+                                  : 'Not fetched'
+                            }
+                            color={
+                              meeting.insightsStatus === 'available'
+                                ? 'success'
+                                : meeting.insightsStatus === 'pending'
+                                  ? 'warning'
+                                  : 'default'
+                            }
+                            variant="outlined"
+                            sx={{ ml: 1, flexShrink: 0 }}
+                          />
+                        </ListItemButton>
+                      )
+                    })}
+                  </List>
+                )}
+              </Paper>
+
+              <Box>
+                {isLoadingInsights ? (
+                  <Typography color="text.secondary">Fetching facilitator summary…</Typography>
+                ) : !selectedMeeting ? (
+                  <Stack spacing={1.5} sx={{ py: 3, alignItems: 'flex-start' }}>
+                    <GroupsIcon sx={{ fontSize: 42, color: 'divider' }} />
+                    <Typography variant="h6">No meeting selected</Typography>
+                    <Typography color="text.secondary" sx={{ lineHeight: 1.65, maxWidth: 520 }}>
+                      Choose a recent scheduled meeting on the left. Its facilitator summary — notes
+                      and action items only — will be fetched and shown here.
+                    </Typography>
+                  </Stack>
+                ) : !meetingInsights ? (
+                  <Stack spacing={2} sx={{ py: 2, alignItems: 'flex-start' }}>
+                    <Typography variant="h6">{selectedMeeting.subject}</Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {formatMeetingDateTime(selectedMeeting.startDateTime)}
+                      {selectedMeeting.organizerDisplayName
+                        ? ' · organised by ' + selectedMeeting.organizerDisplayName
+                        : ''}
+                    </Typography>
+                    <Button
+                      variant="outlined"
+                      startIcon={<RefreshIcon />}
+                      onClick={() => void selectMeeting(selectedMeeting.id)}
+                    >
+                      Fetch facilitator summary
+                    </Button>
+                  </Stack>
+                ) : !meetingInsights.insightsAvailable ? (
+                  <Alert severity="warning">
+                    No facilitator summary is available for this meeting yet. AI insights appear
+                    after the meeting ends (can take up to about 4 hours) and require transcription
+                    to have been turned on.
+                  </Alert>
+                ) : (
+                  <Stack spacing={2.5}>
+                    <Box>
+                      <Typography
+                        variant="overline"
+                        color="secondary.main"
+                        sx={{ fontWeight: 700, letterSpacing: '0.1em' }}
+                      >
+                        Facilitator summary
+                      </Typography>
+                      <Typography
+                        variant="h5"
+                        sx={{
+                          fontFamily: '"Fraunces", Georgia, serif',
+                          fontWeight: 560,
+                          lineHeight: 1.2,
+                          mt: 0.5,
+                        }}
+                      >
+                        {meetingInsights.meeting.subject}
+                      </Typography>
+                      <Stack direction="row" spacing={1} sx={{ mt: 1.25, flexWrap: 'wrap' }}>
+                        <Chip
+                          size="small"
+                          label={meetingInsights.notes.length + ' notes'}
+                          variant="outlined"
+                        />
+                        <Chip
+                          size="small"
+                          label={meetingInsights.actionItems.length + ' action items'}
+                          variant="outlined"
+                        />
+                        <Chip
+                          size="small"
+                          label={
+                            meetingInsights.source === 'demo'
+                              ? 'Demo data'
+                              : 'Live from Microsoft Graph'
+                          }
+                          color={meetingInsights.source === 'demo' ? 'warning' : 'success'}
+                          variant="outlined"
+                        />
+                        {attachedMeeting?.id === meetingInsights.meeting.id ? (
+                          <Chip
+                            size="small"
+                            color="success"
+                            icon={<CheckCircleIcon />}
+                            label="Attached to draft below"
+                          />
+                        ) : null}
+                      </Stack>
+                    </Box>
+
+                    <Stack spacing={1.5}>
+                      {meetingInsights.notes.map((note, noteIndex) => (
+                        <Paper
+                          key={noteIndex}
+                          variant="outlined"
+                          sx={{ p: 2.5, bgcolor: '#fbf8f1' }}
+                        >
+                          <Typography variant="subtitle1" sx={{ fontWeight: 700, lineHeight: 1.4 }}>
+                            {noteIndex + 1}. {note.title}
+                          </Typography>
+                          <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{ lineHeight: 1.7, mt: 0.75, whiteSpace: 'pre-wrap' }}
+                          >
+                            {note.text}
+                          </Typography>
+                          {note.subpoints.length > 0 ? (
+                            <Stack spacing={0.75} sx={{ mt: 1.5 }}>
+                              {note.subpoints.map((subpoint, subIndex) => (
+                                <Typography
+                                  key={subIndex}
+                                  variant="body2"
+                                  color="text.secondary"
+                                  sx={{ lineHeight: 1.65 }}
+                                >
+                                  <strong>{subpoint.title}:</strong> {subpoint.text}
+                                </Typography>
+                              ))}
+                            </Stack>
+                          ) : null}
+                        </Paper>
+                      ))}
+                    </Stack>
+
+                    {meetingInsights.actionItems.length > 0 ? (
+                      <Box>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+                          Action items ({meetingInsights.actionItems.length})
+                        </Typography>
+                        <Stack spacing={1.25}>
+                          {meetingInsights.actionItems.map((item, itemIndex) => (
+                            <Paper
+                              key={itemIndex}
+                              variant="outlined"
+                              sx={{ p: 2, bgcolor: 'background.paper' }}
+                            >
+                              <Stack
+                                direction="row"
+                                spacing={1.5}
+                                sx={{ alignItems: 'flex-start' }}
+                              >
+                                <AssignmentIcon
+                                  color="secondary"
+                                  fontSize="small"
+                                  sx={{ mt: 0.4 }}
+                                />
+                                <Box sx={{ flexGrow: 1 }}>
+                                  <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                                    {item.title}
+                                  </Typography>
+                                  <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                    sx={{ lineHeight: 1.65, mt: 0.4 }}
+                                  >
+                                    {item.text}
+                                  </Typography>
+                                </Box>
+                                {item.ownerDisplayName ? (
+                                  <Chip
+                                    size="small"
+                                    label={item.ownerDisplayName}
+                                    variant="outlined"
+                                    sx={{ flexShrink: 0 }}
+                                  />
+                                ) : null}
+                              </Stack>
+                            </Paper>
+                          ))}
+                        </Stack>
+                      </Box>
+                    ) : null}
+
+                    <Stack
+                      direction="row"
+                      spacing={1.5}
+                      sx={{ flexWrap: 'wrap', alignItems: 'center' }}
+                    >
+                      <Button
+                        variant="contained"
+                        color="secondary"
+                        size="large"
+                        startIcon={
+                          isGeneratingFromMeeting ? (
+                            <CircularProgress size={18} color="inherit" />
+                          ) : (
+                            <AutoAwesomeIcon />
+                          )
+                        }
+                        onClick={() => void handleGenerateFromMeeting()}
+                        disabled={isGeneratingFromMeeting}
+                      >
+                        {isGeneratingFromMeeting
+                          ? 'Generating from meeting…'
+                          : 'Generate questionnaire from this summary'}
+                      </Button>
+                      {meetingInsights.recapUrl ? (
+                        <Button
+                          component="a"
+                          href={meetingInsights.recapUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          variant="outlined"
+                          startIcon={<OpenInNewIcon />}
+                        >
+                          Open recap in Teams
+                        </Button>
+                      ) : null}
+                    </Stack>
                   </Stack>
                 )}
               </Box>

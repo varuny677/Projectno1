@@ -96,3 +96,18 @@ if (!voiceColumnNames.has('years_experience')) {
 if (!voiceColumnNames.has('ai_tool_experience')) {
   db.exec("ALTER TABLE voice_sessions ADD COLUMN ai_tool_experience TEXT NOT NULL DEFAULT 'basic'")
 }
+
+// Additive migration for Teams meeting linkage on assessments.
+const assessmentColumnRowsForTeams = db.prepare('PRAGMA table_info(assessments)').all() as {
+  name: string
+}[]
+const assessmentColumnNamesForTeams = new Set(assessmentColumnRowsForTeams.map((row) => row.name))
+if (!assessmentColumnNamesForTeams.has('teams_meeting_id')) {
+  db.exec('ALTER TABLE assessments ADD COLUMN teams_meeting_id TEXT')
+}
+if (!assessmentColumnNamesForTeams.has('teams_meeting_title')) {
+  db.exec('ALTER TABLE assessments ADD COLUMN teams_meeting_title TEXT')
+}
+if (!assessmentColumnNamesForTeams.has('teams_source')) {
+  db.exec('ALTER TABLE assessments ADD COLUMN teams_source TEXT')
+}

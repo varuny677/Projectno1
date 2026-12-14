@@ -36,6 +36,9 @@ const createAssessmentSchema = z.object({
   adoStoryId: z.string().trim().max(64).optional(),
   adoStoryTitle: z.string().trim().max(300).optional(),
   adoSource: z.enum(['demo', 'ado']).optional(),
+  teamsMeetingId: z.string().trim().max(400).optional(),
+  teamsMeetingTitle: z.string().trim().max(300).optional(),
+  teamsSource: z.enum(['demo', 'graph']).optional(),
 })
 
 const submitSchema = z.object({

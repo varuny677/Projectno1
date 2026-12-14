@@ -29,6 +29,9 @@ export interface Assessment {
   adoStoryId: string | null
   adoStoryTitle: string | null
   adoSource: string | null
+  teamsMeetingId: string | null
+  teamsMeetingTitle: string | null
+  teamsSource: string | null
   questions: Question[]
   createdAt: string
   questionCount: number
@@ -50,6 +53,9 @@ export interface CreateAssessmentInput {
   adoStoryId?: string
   adoStoryTitle?: string
   adoSource?: 'demo' | 'ado'
+  teamsMeetingId?: string
+  teamsMeetingTitle?: string
+  teamsSource?: 'demo' | 'graph'
 }
 
 export interface SegmentSummary {
@@ -158,4 +164,36 @@ export interface CreateVoiceSessionResponse {
   model: string
   wsPath: string
   ticketExpiresInSeconds: number
+}
+
+export interface TeamsMeeting {
+  id: string
+  subject: string
+  startDateTime: string
+  endDateTime: string
+  organizerDisplayName: string
+  joinUrl: string | null
+  insightsStatus: 'available' | 'pending' | 'unknown'
+}
+
+export interface MeetingNote {
+  title: string
+  text: string
+  subpoints: { title: string; text: string }[]
+}
+
+export interface MeetingActionItem {
+  title: string
+  text: string
+  ownerDisplayName: string
+}
+
+export interface MeetingInsights {
+  source: 'demo' | 'graph'
+  meeting: TeamsMeeting
+  insightsAvailable: boolean
+  notes: MeetingNote[]
+  actionItems: MeetingActionItem[]
+  recapUrl: string | null
+  fetchedAt: string
 }

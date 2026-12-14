@@ -18,6 +18,12 @@ export const config = {
     apiVersion: process.env.ADO_API_VERSION ?? '7.1',
     attachmentMaxChars: Number(process.env.ADO_ATTACHMENT_MAX_CHARS ?? 12000),
   },
+  teams: {
+    tenantId: process.env.MS_GRAPH_TENANT_ID ?? '',
+    clientId: process.env.MS_GRAPH_CLIENT_ID ?? '',
+    clientSecret: process.env.MS_GRAPH_CLIENT_SECRET ?? '',
+    organizerUserId: process.env.TEAMS_ORGANIZER_USER_ID ?? '',
+  },
   gemini: {
     apiKey: process.env.GEMINI_API_KEY ?? '',
     liveModel: process.env.GEMINI_LIVE_MODEL ?? 'gemini-3.8-live',

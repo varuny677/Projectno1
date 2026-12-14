@@ -5,6 +5,8 @@ import type {
   CreateAssessmentInput,
   CreateVoiceSessionResponse,
   GeneratedQuestionnaireDraft,
+  MeetingInsights,
+  TeamsMeeting,
   StoryDesign,
   PublicUser,
   Role,
@@ -142,4 +144,30 @@ export async function createVoiceSession(
 export function voiceWebSocketUrl(ticket: string): string {
   const apiBase = API_BASE_URL.replace(/^http/, 'ws')
   return apiBase + '/api/voice/live?ticket=' + encodeURIComponent(ticket)
+}
+
+export async function fetchTeamsMeetings(): Promise<{
+  source: 'demo' | 'graph'
+  meetings: TeamsMeeting[]
+}> {
+  return request('/api/teams/meetings')
+}
+
+export async function fetchMeetingInsights(id: string): Promise<MeetingInsights> {
+  const data = await request<{ insights: MeetingInsights }>(
+    '/api/teams/meetings/' + encodeURIComponent(id) + '/insights',
+  )
+  return data.insights
+}
+
+export async function generateQuestionnaireFromMeeting(id: string): Promise<{
+  draft: GeneratedQuestionnaireDraft
+  model: string
+  meeting: { id: string; title: string; source: 'demo' | 'graph' }
+  notesUsed: number
+}> {
+  return request('/api/teams/meetings/' + encodeURIComponent(id) + '/generate-questionnaire', {
+    method: 'POST',
+    body: JSON.stringify({}),
+  })
 }

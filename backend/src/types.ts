@@ -33,6 +33,9 @@ export interface Assessment {
   adoStoryId: string | null
   adoStoryTitle: string | null
   adoSource: string | null
+  teamsMeetingId: string | null
+  teamsMeetingTitle: string | null
+  teamsSource: string | null
   questions: Question[]
   createdAt: string
 }

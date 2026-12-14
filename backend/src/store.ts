@@ -37,6 +37,9 @@ interface AssessmentRow {
   ado_story_id: string | null
   ado_story_title: string | null
   ado_source: string | null
+  teams_meeting_id: string | null
+  teams_meeting_title: string | null
+  teams_source: string | null
   created_at: string
 }
 
@@ -61,6 +64,9 @@ export interface CreateAssessmentInput {
   adoStoryId?: string
   adoStoryTitle?: string
   adoSource?: 'demo' | 'ado'
+  teamsMeetingId?: string
+  teamsMeetingTitle?: string
+  teamsSource?: 'demo' | 'graph'
 }
 
 function toStoredUser(row: UserRow): StoredUser {
@@ -121,6 +127,9 @@ function toAssessment(row: AssessmentRow): Assessment {
     adoStoryId: row.ado_story_id,
     adoStoryTitle: row.ado_story_title,
     adoSource: row.ado_source,
+    teamsMeetingId: row.teams_meeting_id,
+    teamsMeetingTitle: row.teams_meeting_title,
+    teamsSource: row.teams_source,
     questions: listQuestions(row.id),
     createdAt: row.created_at,
   }
@@ -170,7 +179,7 @@ export function getAssessmentSummaryItem(
 export function createAssessment(input: CreateAssessmentInput, createdBy: string): Assessment {
   const id = crypto.randomUUID()
   const insertAssessment = db.prepare(
-    'INSERT INTO assessments (id, title, description, status, created_by, ado_story_id, ado_story_title, ado_source) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    'INSERT INTO assessments (id, title, description, status, created_by, ado_story_id, ado_story_title, ado_source, teams_meeting_id, teams_meeting_title, teams_source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
   )
   const insertQuestion = db.prepare(
     'INSERT INTO questions (id, assessment_id, type, text, options_json, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
@@ -185,6 +194,9 @@ export function createAssessment(input: CreateAssessmentInput, createdBy: string
       input.adoStoryId ?? null,
       input.adoStoryTitle ?? null,
       input.adoSource ?? null,
+      input.teamsMeetingId ?? null,
+      input.teamsMeetingTitle ?? null,
+      input.teamsSource ?? null,
     )
     input.questions.forEach((question, index) => {
       insertQuestion.run(

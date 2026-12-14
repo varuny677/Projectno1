@@ -62,6 +62,15 @@ Stack: Express + TypeScript (strict) + SQLite via better-sqlite3 (`backend/packa
   `POST /api/voice/sessions/:id/end`; socket at `GET /api/voice/live?ticket=...` (upgrade).
   Frontend: `VoiceInterviewDialog` + AudioWorklet PCM16 capture (`public/audio-worklet/`). Without a key the
   API returns 503 and the typed form remains the fallback.
+- Teams facilitator summaries (FDE only): `backend/src/teams/` pulls only the AI-generated meeting
+  notes + action items via the Meeting AI Insights API (`GET /copilot/users/{organizer}/onlineMeetings/{id}/aiInsights`),
+  never chat or documents. App-only Graph auth from env (`MS_GRAPH_TENANT_ID/CLIENT_ID/CLIENT_SECRET` +
+  `TEAMS_ORGANIZER_USER_ID`, admin-consented, server-side only); demo provider until configured.
+  Prerequisites: scheduled meeting + transcription/recording on + Microsoft 365 Copilot licence for the
+  organiser; insights appear after the call (up to ~4h); the API does not support channel meetings.
+  Endpoints: `GET /api/teams/meetings`, `GET /api/teams/meetings/:id/insights`,
+  `POST /api/teams/meetings/:id/generate-questionnaire` (fetch-on-demand; summary becomes AI context like ADO).
+  Assessments can carry `teamsMeetingId/teamsMeetingTitle/teamsSource` for traceability.
   Tables: users, assessments, questions, submissions, answers. Prepared statements only.
 - Auth: bcrypt password hashes, JWT bearer tokens (8h), `requireRole('fde' | 'sme')` guards.
   Iteration-1 seeded demo users (replace before real use): `fde@demo.local` / `Fde@123` (FDE),
