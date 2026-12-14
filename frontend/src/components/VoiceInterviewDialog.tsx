@@ -1,26 +1,26 @@
 import CallEndIcon from '@mui/icons-material/CallEnd'
+import CloseIcon from '@mui/icons-material/Close'
 import MicIcon from '@mui/icons-material/Mic'
 import MicOffIcon from '@mui/icons-material/MicOff'
 import PersonIcon from '@mui/icons-material/Person'
 import SmartToyIcon from '@mui/icons-material/SmartToy'
 import {
   Alert,
-  Avatar,
   Box,
   Button,
-  Chip,
   Dialog,
   DialogContent,
   DialogTitle,
   IconButton,
   LinearProgress,
-  Paper,
   Stack,
   Typography,
 } from '@mui/material'
 import { useEffect, useRef, useState } from 'react'
 import { createVoiceSession, voiceWebSocketUrl } from '../lib/api'
+import { colors, fonts } from '../theme'
 import type { AiToolExperience, Assessment, VoiceQuestionState } from '../types'
+import { MonoLabel, SignalTrace, Stamp } from './ui'
 
 interface TranscriptLine {
   role: 'sme' | 'assistant' | 'system'
@@ -228,7 +228,7 @@ export function VoiceInterviewDialog({
       }
       socket.onerror = () => {
         setError(
-          'Voice connection failed. Check your connection and try again, or use the typed form.',
+          'Voice connection failed. Check your connection and try again, or use the typed sheet.',
         )
         setStatus('idle')
       }
@@ -261,7 +261,7 @@ export function VoiceInterviewDialog({
       setError(
         startError instanceof Error
           ? startError.message
-          : 'Could not start voice mode. Check microphone permission, or use the typed form.',
+          : 'Could not start voice mode. Check microphone permission, or use the typed sheet.',
       )
       setStatus('idle')
       cleanupAudio()
@@ -288,159 +288,300 @@ export function VoiceInterviewDialog({
 
   return (
     <Dialog open={open} onClose={handleClose} fullWidth maxWidth="md">
-      <DialogTitle sx={{ pb: 1 }}>
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-          <Stack
+      <DialogTitle sx={{ p: 0 }}>
+        <Box sx={{ display: 'flex', alignItems: 'stretch' }}>
+          <Box
             sx={{
+              flexGrow: 1,
+              display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              width: 40,
-              height: 40,
-              borderRadius: 2,
-              bgcolor: 'primary.main',
-              color: 'primary.contrastText',
+              gap: 1.5,
+              px: { xs: 2, sm: 2.5 },
+              py: 2,
+              bgcolor: 'text.primary',
+              color: colors.bone,
             }}
           >
-            <MicIcon />
-          </Stack>
-          <Box>
-            <Typography variant="h6" sx={{ lineHeight: 1.2 }}>
-              Voice interview
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {assessment?.title ?? 'Questionnaire'}
-            </Typography>
+            <Box
+              sx={{
+                width: 38,
+                height: 38,
+                display: 'grid',
+                placeItems: 'center',
+                border: '1px solid rgba(241,235,221,0.34)',
+                flexShrink: 0,
+              }}
+            >
+              <MicIcon fontSize="small" />
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
+              <MonoLabel sx={{ color: 'rgba(241,235,221,0.5)', fontSize: 8.5 }}>
+                Live interview / Gemini
+              </MonoLabel>
+              <Typography
+                sx={{ fontFamily: fonts.serif, fontSize: 28, lineHeight: 0.95, color: colors.bone }}
+              >
+                Voice interview
+              </Typography>
+              <Typography
+                noWrap
+                sx={{
+                  mt: 0.4,
+                  fontFamily: fonts.mono,
+                  fontSize: 8.5,
+                  color: 'rgba(241,235,221,0.5)',
+                }}
+              >
+                {assessment?.title ?? 'Questionnaire'}
+              </Typography>
+            </Box>
           </Box>
-        </Stack>
+          <IconButton
+            aria-label="Close voice interview"
+            onClick={handleClose}
+            sx={{
+              borderRadius: 0,
+              px: 2,
+              color: colors.bone,
+              bgcolor: 'text.primary',
+              borderLeft: '1px solid rgba(241,235,221,0.22)',
+              '&:hover': { bgcolor: colors.inkSoft, color: colors.bone },
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
+        </Box>
       </DialogTitle>
 
-      <DialogContent>
-        <Stack spacing={2.5}>
+      <DialogContent sx={{ p: { xs: 2, sm: 3 }, bgcolor: 'background.default' }}>
+        <Stack spacing={2}>
           {!voiceSupported ? (
             <Alert severity="warning">
-              This browser does not support the microphone streaming this feature needs (try a
-              recent Chrome or Edge). The typed form below works everywhere.
+              This browser does not support the microphone streaming voice mode needs (try a recent
+              Chrome or Edge). The typed sheet works everywhere.
             </Alert>
           ) : null}
-          <Alert severity="info">
-            Your voice is processed live by Gemini. Only the transcript and your answers are saved —
-            audio is not stored. The interviewer asks one question at a time and records an answer
-            only after you confirm it. You can stop anytime and continue in the typed form.
-          </Alert>
+          <Box
+            sx={{
+              border: '1px solid',
+              borderColor: 'divider',
+              borderLeft: '3px solid',
+              borderLeftColor: 'primary.main',
+              bgcolor: colors.cobaltSoft,
+              px: 2,
+              py: 1.5,
+            }}
+          >
+            <Typography sx={{ fontSize: 12, lineHeight: 1.65, color: 'text.secondary' }}>
+              Your voice is processed live by Gemini. Only the transcript and your answers are saved
+              — audio is not stored. An answer is recorded only after you confirm it. You can stop
+              anytime and continue on the typed sheet.
+            </Typography>
+          </Box>
 
           {error ? <Alert severity="error">{error}</Alert> : null}
 
-          <Paper variant="outlined" sx={{ p: 2.5, bgcolor: '#fbf8f1' }}>
-            <Stack spacing={1.25}>
-              <Stack
-                direction="row"
-                sx={{ justifyContent: 'space-between', alignItems: 'baseline' }}
-              >
-                <Typography
-                  variant="overline"
-                  color="secondary.main"
-                  sx={{ fontWeight: 700, letterSpacing: '0.1em' }}
-                >
-                  {currentQuestion
-                    ? 'Question ' + currentQuestion.index + ' of ' + currentQuestion.total
-                    : 'Not started'}
-                </Typography>
-                <Chip
-                  size="small"
+          <Box sx={{ border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
+            <Box
+              sx={{
+                px: 2,
+                py: 1.5,
+                borderBottom: '1px solid',
+                borderColor: 'divider',
+                bgcolor: colors.paperDeep,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 2,
+              }}
+            >
+              <MonoLabel color="secondary.main">
+                {currentQuestion
+                  ? 'Question ' + currentQuestion.index + ' of ' + currentQuestion.total
+                  : 'Session not started'}
+              </MonoLabel>
+              <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                {isActive ? <Box sx={{ width: 6, height: 6, bgcolor: colors.vermilion }} /> : null}
+                <Stamp
                   label={status}
                   color={
                     status === 'completed'
-                      ? 'success'
+                      ? 'success.main'
                       : status === 'speaking'
-                        ? 'secondary'
-                        : 'primary'
+                        ? 'secondary.main'
+                        : 'primary.main'
                   }
-                  variant="outlined"
-                  sx={{ textTransform: 'capitalize' }}
                 />
+              </Stack>
+            </Box>
+
+            <Box sx={{ p: { xs: 2, sm: 2.5 } }}>
+              <Stack
+                direction="row"
+                sx={{ alignItems: 'baseline', justifyContent: 'space-between', gap: 2 }}
+              >
+                <MonoLabel>
+                  {answeredCount} of {Math.max(0, totalQuestions)} confirmed
+                </MonoLabel>
+                <MonoLabel>{Math.round(progressPercent)}%</MonoLabel>
               </Stack>
               <LinearProgress
                 variant="determinate"
                 value={progressPercent}
                 sx={{
-                  height: 8,
-                  borderRadius: 99,
-                  bgcolor: '#ece5d3',
-                  '& .MuiLinearProgress-bar': { bgcolor: 'secondary.main', borderRadius: 99 },
+                  mt: 0.75,
+                  bgcolor: colors.rule,
+                  '& .MuiLinearProgress-bar': { bgcolor: colors.cobalt },
                 }}
               />
               <Typography
-                variant="h6"
-                sx={{ fontFamily: '"Fraunces", Georgia, serif', fontWeight: 560, lineHeight: 1.35 }}
+                sx={{
+                  fontFamily: fonts.serif,
+                  fontSize: { xs: 27, sm: 34 },
+                  lineHeight: 1.12,
+                  mt: 2,
+                  maxWidth: '30ch',
+                }}
               >
                 {currentQuestion
                   ? currentQuestion.text
                   : status === 'completed'
                     ? 'All done — thank you.'
-                    : 'Press Start and the interviewer will greet you, then ask the first question.'}
+                    : 'Press start and the interviewer will greet you, then ask the first question.'}
               </Typography>
               {currentQuestion?.type === 'mcq' ? (
-                <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
-                  {currentQuestion.options.map((option) => (
-                    <Chip key={option} label={option} variant="outlined" size="small" />
+                <Stack
+                  direction="row"
+                  spacing={0.75}
+                  sx={{ flexWrap: 'wrap', gap: 0.75, mt: 1.75 }}
+                >
+                  {currentQuestion.options.map((option, index) => (
+                    <Box
+                      key={option}
+                      sx={{
+                        px: 1,
+                        py: 0.5,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        fontFamily: fonts.mono,
+                        fontSize: 9,
+                        letterSpacing: '0.04em',
+                      }}
+                    >
+                      {String.fromCharCode(65 + index)} · {option}
+                    </Box>
                   ))}
                 </Stack>
               ) : null}
               {currentQuestion?.type === 'statement' ? (
-                <Typography variant="body2" color="text.secondary">
-                  Answer with strongly disagree / disagree / neutral / agree / strongly agree — or a
-                  number 1–5.
-                </Typography>
-              ) : null}
-            </Stack>
-          </Paper>
-
-          <Box
-            sx={{
-              height: 260,
-              overflowY: 'auto',
-              border: '1px solid',
-              borderColor: 'divider',
-              borderRadius: 2,
-              bgcolor: 'background.paper',
-              p: 2,
-            }}
-          >
-            {transcript.length === 0 ? (
-              <Typography variant="body2" color="text.secondary">
-                Transcript will appear here as you talk.
-              </Typography>
-            ) : (
-              <Stack spacing={1.75}>
-                {transcript.map((line, index) => (
-                  <Stack
-                    key={index}
-                    direction="row"
-                    spacing={1.25}
-                    sx={{ alignItems: 'flex-start' }}
-                  >
-                    <Avatar
+                <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', mt: 1.75 }}>
+                  {[1, 2, 3, 4, 5].map((value) => (
+                    <Box
+                      key={value}
                       sx={{
-                        width: 28,
-                        height: 28,
-                        fontSize: 13,
-                        bgcolor: line.role === 'assistant' ? 'primary.main' : 'secondary.main',
+                        width: 30,
+                        height: 30,
+                        display: 'grid',
+                        placeItems: 'center',
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        fontFamily: fonts.serif,
+                        fontSize: 18,
                       }}
                     >
-                      {line.role === 'assistant' ? (
-                        <SmartToyIcon fontSize="small" />
-                      ) : (
-                        <PersonIcon fontSize="small" />
-                      )}
-                    </Avatar>
-                    <Typography variant="body2" sx={{ lineHeight: 1.6, pt: 0.35 }}>
-                      <strong>{line.role === 'assistant' ? 'Interviewer' : 'You'}:</strong>{' '}
-                      {line.text}
-                    </Typography>
-                  </Stack>
-                ))}
-              </Stack>
-            )}
+                      {value}
+                    </Box>
+                  ))}
+                  <MonoLabel sx={{ ml: 0.5, fontSize: 8.5 }}>
+                    Strongly disagree → strongly agree
+                  </MonoLabel>
+                </Stack>
+              ) : null}
+            </Box>
+          </Box>
+
+          <Box sx={{ border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
+            <Box
+              sx={{
+                px: 2,
+                py: 1.25,
+                borderBottom: '1px solid',
+                borderColor: 'divider',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 2,
+              }}
+            >
+              <MonoLabel>Transcript / live</MonoLabel>
+              <MonoLabel>{transcript.length} lines</MonoLabel>
+            </Box>
+            <Box
+              sx={{
+                height: 260,
+                overflowY: 'auto',
+                bgcolor: colors.paperDeep,
+                p: 2,
+              }}
+            >
+              {transcript.length === 0 ? (
+                <Box sx={{ py: 2 }}>
+                  <Typography
+                    sx={{
+                      fontFamily: fonts.serif,
+                      fontSize: 26,
+                      lineHeight: 1.1,
+                      color: 'text.secondary',
+                    }}
+                  >
+                    The transcript will appear here as you talk.
+                  </Typography>
+                  <SignalTrace
+                    seed={6}
+                    height={40}
+                    color={colors.rule}
+                    sx={{ mt: 2, maxWidth: 360 }}
+                  />
+                </Box>
+              ) : (
+                <Stack spacing={1.5}>
+                  {transcript.map((line, index) => (
+                    <Stack
+                      key={index}
+                      direction="row"
+                      spacing={1.25}
+                      sx={{ alignItems: 'flex-start' }}
+                    >
+                      <Box
+                        sx={{
+                          width: 24,
+                          height: 24,
+                          flexShrink: 0,
+                          display: 'grid',
+                          placeItems: 'center',
+                          bgcolor: line.role === 'assistant' ? 'primary.main' : 'secondary.main',
+                          color: colors.paper,
+                        }}
+                      >
+                        {line.role === 'assistant' ? (
+                          <SmartToyIcon sx={{ fontSize: 14 }} />
+                        ) : (
+                          <PersonIcon sx={{ fontSize: 14 }} />
+                        )}
+                      </Box>
+                      <Box sx={{ minWidth: 0 }}>
+                        <MonoLabel sx={{ fontSize: 8, letterSpacing: '0.1em' }}>
+                          {line.role === 'assistant' ? 'Interviewer' : 'You'}
+                        </MonoLabel>
+                        <Typography sx={{ mt: 0.15, fontSize: 13.5, lineHeight: 1.65 }}>
+                          {line.text}
+                        </Typography>
+                      </Box>
+                    </Stack>
+                  ))}
+                </Stack>
+              )}
+            </Box>
           </Box>
 
           <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
@@ -469,14 +610,18 @@ export function VoiceInterviewDialog({
                 <IconButton
                   aria-label={isMuted ? 'Unmute microphone' : 'Mute microphone'}
                   onClick={toggleMute}
-                  sx={{ border: '1px solid', borderColor: 'divider' }}
+                  sx={{
+                    border: '1px solid',
+                    borderColor: 'text.primary',
+                    '&:hover': { bgcolor: colors.paperDeep },
+                  }}
                 >
                   {isMuted ? <MicOffIcon /> : <MicIcon />}
                 </IconButton>
-                <Typography variant="body2" color="text.secondary">
+                <Typography sx={{ fontFamily: fonts.mono, fontSize: 9, color: 'text.secondary' }}>
                   {isMuted
                     ? 'Microphone muted — the interviewer cannot hear you.'
-                    : 'Speaking is live. You can interrupt the interviewer.'}
+                    : 'Live. You can interrupt the interviewer.'}
                 </Typography>
               </>
             ) : null}
@@ -486,6 +631,12 @@ export function VoiceInterviewDialog({
               </Alert>
             ) : null}
           </Stack>
+
+          <Box sx={{ pt: 1.25, borderTop: '1px dashed', borderColor: 'divider' }}>
+            <MonoLabel sx={{ fontSize: 8 }}>
+              Audio is never stored · Transcript and confirmed answers only
+            </MonoLabel>
+          </Box>
         </Stack>
       </DialogContent>
     </Dialog>

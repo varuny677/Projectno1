@@ -1,8 +1,9 @@
 import LogoutIcon from '@mui/icons-material/Logout'
-import SensorsIcon from '@mui/icons-material/Sensors'
-import { AppBar, Avatar, Button, Chip, Stack, Toolbar, Typography } from '@mui/material'
+import { AppBar, Avatar, Box, IconButton, Stack, Toolbar, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { colors, fonts } from '../theme'
+import { MonoLabel, SignalMark } from './ui'
 
 function getInitials(name: string): string {
   return name
@@ -24,78 +25,137 @@ export function AppHeader() {
       position="sticky"
       elevation={0}
       sx={{
-        bgcolor: 'background.paper',
-        borderBottom: '1px solid',
-        borderColor: 'divider',
-        color: 'text.primary',
+        bgcolor: 'text.primary',
+        backgroundImage: 'none',
+        color: colors.bone,
+        borderBottom: '1px solid rgba(241,235,221,0.16)',
       }}
     >
-      <Toolbar sx={{ maxWidth: 1200, width: '100%', mx: 'auto' }}>
+      <Box aria-hidden sx={{ display: 'flex', height: 3 }}>
+        <Box sx={{ width: '34%', bgcolor: colors.cobalt }} />
+        <Box sx={{ width: '9%', bgcolor: colors.vermilion }} />
+        <Box sx={{ width: '4%', bgcolor: colors.ochre }} />
+        <Box sx={{ flexGrow: 1, bgcolor: colors.ink }} />
+      </Box>
+      <Toolbar
+        disableGutters
+        sx={{
+          maxWidth: 1280,
+          width: '100%',
+          mx: 'auto',
+          px: { xs: 2.5, md: 5 },
+          gap: 2,
+        }}
+      >
         <Stack
           direction="row"
           spacing={1.5}
-          sx={{ flexGrow: 1, minWidth: 0, alignItems: 'center' }}
+          sx={{ alignItems: 'center', flexGrow: 1, minWidth: 0 }}
         >
-          <Stack
-            sx={{
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 38,
-              height: 38,
-              borderRadius: 2,
-              bgcolor: 'primary.main',
-              color: 'primary.contrastText',
-            }}
-          >
-            <SensorsIcon fontSize="small" />
-          </Stack>
-          <Stack spacing={0} sx={{ minWidth: 0 }}>
+          <SignalMark size={34} />
+          <Box sx={{ minWidth: 0 }}>
             <Typography
-              variant="subtitle1"
-              sx={{ fontWeight: 750, letterSpacing: '-0.02em', lineHeight: 1.2 }}
+              sx={{
+                fontFamily: fonts.serif,
+                fontSize: 25,
+                lineHeight: 0.95,
+                letterSpacing: '-0.02em',
+                color: colors.bone,
+              }}
             >
               Expert
-              <Typography component="span" color="secondary.main" sx={{ fontWeight: 750 }}>
+              <Box component="span" sx={{ fontStyle: 'italic', color: colors.cobaltBright }}>
                 Signal
-              </Typography>
+              </Box>
             </Typography>
-            <Typography variant="caption" color="text.secondary" noWrap>
-              {user.role === 'fde' ? 'FDE requirement gathering' : 'SME response portal'}
+            <MonoLabel
+              sx={{ color: 'rgba(241,235,221,0.46)', fontSize: 8, letterSpacing: '0.2em' }}
+            >
+              Field research instrument
+            </MonoLabel>
+          </Box>
+
+          <Box
+            aria-hidden
+            sx={{
+              display: { xs: 'none', lg: 'block' },
+              width: '1px',
+              height: 30,
+              bgcolor: 'rgba(241,235,221,0.2)',
+              ml: 1.5,
+            }}
+          />
+          <Stack spacing={0.2} sx={{ display: { xs: 'none', lg: 'flex' }, ml: 1 }}>
+            <MonoLabel sx={{ color: 'rgba(241,235,221,0.72)', fontSize: 9 }}>
+              Station / {user.role === 'fde' ? 'FDE 01' : 'SME 02'}
+            </MonoLabel>
+            <Typography
+              variant="caption"
+              sx={{ color: 'rgba(241,235,221,0.42)', fontFamily: fonts.mono, fontSize: 9 }}
+            >
+              {user.role === 'fde'
+                ? 'Private interviews, segmented signal'
+                : 'Your answers, nobody else’s'}
             </Typography>
           </Stack>
         </Stack>
 
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+        <Stack direction="row" spacing={{ xs: 1.25, sm: 1.75 }} sx={{ alignItems: 'center' }}>
+          <Box
+            sx={{
+              display: { xs: 'none', sm: 'block' },
+              px: 1,
+              py: 0.45,
+              border: '1px solid rgba(241,235,221,0.28)',
+            }}
+          >
+            <MonoLabel sx={{ color: 'rgba(241,235,221,0.72)', fontSize: 8.5 }}>
+              {user.role}
+            </MonoLabel>
+          </Box>
+          <Stack spacing={0.15} sx={{ display: { xs: 'none', md: 'flex' }, textAlign: 'right' }}>
+            <Typography
+              sx={{ fontSize: 12.5, fontWeight: 600, lineHeight: 1.2, color: colors.bone }}
+            >
+              {user.name}
+            </Typography>
+            <MonoLabel
+              sx={{ color: 'rgba(241,235,221,0.44)', fontSize: 8.5, letterSpacing: '0.1em' }}
+            >
+              {user.title}
+            </MonoLabel>
+          </Stack>
           <Avatar
-            sx={{ width: 36, height: 36, bgcolor: 'secondary.main', fontSize: 14, fontWeight: 700 }}
+            sx={{
+              width: 34,
+              height: 34,
+              bgcolor: colors.vermilion,
+              color: colors.paper,
+              fontSize: 11,
+              border: '1px solid rgba(241,235,221,0.25)',
+            }}
           >
             {getInitials(user.name)}
           </Avatar>
-          <Stack spacing={0} sx={{ display: { xs: 'none', sm: 'flex' } }}>
-            <Typography variant="body2" sx={{ fontWeight: 650, lineHeight: 1.25 }}>
-              {user.name}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {user.title}
-            </Typography>
-          </Stack>
-          <Chip
-            label={user.role}
-            size="small"
-            variant="outlined"
-            color={user.role === 'fde' ? 'primary' : 'secondary'}
-            sx={{ textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: 11 }}
-          />
-          <Button
-            color="inherit"
-            startIcon={<LogoutIcon />}
+          <Box aria-hidden sx={{ width: '1px', height: 24, bgcolor: 'rgba(241,235,221,0.18)' }} />
+          <IconButton
+            aria-label="Log out"
             onClick={() => {
               logout()
               navigate('/login', { replace: true })
             }}
+            sx={{
+              color: 'rgba(241,235,221,0.7)',
+              border: '1px solid transparent',
+              '&:hover': {
+                color: colors.bone,
+                backgroundColor: 'transparent',
+                borderColor: 'rgba(241,235,221,0.32)',
+              },
+            }}
           >
-            Log out
-          </Button>
+            <LogoutIcon fontSize="small" />
+          </IconButton>
         </Stack>
       </Toolbar>
     </AppBar>

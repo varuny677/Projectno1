@@ -1,5 +1,5 @@
-/* Material UI (see src/theme.ts) owns global styles via CssBaseline.
-   This file only guarantees a warm paper backdrop before fonts/CSS load. */
+/* The theme owns global color and type. This file keeps scrollbars and
+   selection inside the same ink-and-paper world before React mounts. */
 html,
 body,
 #root {
@@ -7,5 +7,34 @@ body,
 }
 
 body {
-  background-color: #f5f1e8;
+  margin: 0;
+  background-color: #f1ebdd;
+}
+
+::selection {
+  background: #2036d0;
+  color: #fbf7ed;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #b9b29f #f1ebdd;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1ebdd;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c9c1ae;
+  border: 2px solid #f1ebdd;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #171a1e;
 }

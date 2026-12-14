@@ -3,23 +3,14 @@ import EngineeringIcon from '@mui/icons-material/Engineering'
 import LockIcon from '@mui/icons-material/Lock'
 import MailIcon from '@mui/icons-material/Mail'
 import PsychologyIcon from '@mui/icons-material/Psychology'
-import SensorsIcon from '@mui/icons-material/Sensors'
-import {
-  Alert,
-  Box,
-  Button,
-  InputAdornment,
-  Stack,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from '@mui/material'
+import { Alert, Box, Button, InputAdornment, Stack, TextField, Typography } from '@mui/material'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
+import { MonoLabel, SignalMark, SignalTrace, Stamp } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { dashboardPathForRole } from '../lib/api'
+import { colors, fonts } from '../theme'
 import type { Role } from '../types'
 
 const demoCredentials: Record<Role, { email: string; password: string }> = {
@@ -30,21 +21,25 @@ const demoCredentials: Record<Role, { email: string; password: string }> = {
 const methodSteps = [
   {
     title: 'Capture privately',
-    description: 'Five minutes, one SME at a time. No group call, and no senior voice in the room.',
+    description:
+      'Five minutes, one expert at a time. No group call, and no senior voice anchoring the room.',
   },
   {
     title: 'Keep the context',
     description:
-      'Years of experience and AI familiarity travel with every answer, so no view is just a vote.',
+      'Years in the field and AI familiarity travel with every answer, so no view is just a vote.',
   },
   {
-    title: "Compare, don't average",
+    title: 'Compare, don’t average',
     description:
       'Agreement becomes the process. Disagreement becomes the next question worth asking.',
   },
 ]
 
-const ringSizes = [340, 520, 720, 940]
+const portals: Record<Role, { name: string; note: string; icon: typeof EngineeringIcon }> = {
+  fde: { name: 'FDE', note: 'Requirement lead', icon: EngineeringIcon },
+  sme: { name: 'SME', note: 'Subject expert', icon: PsychologyIcon },
+}
 
 export function LoginPage() {
   const { user, isLoading, login, logout } = useAuth()
@@ -77,9 +72,9 @@ export function LoginPage() {
         setError(
           'This account is registered as ' +
             (loggedInUser.role === 'fde' ? 'an FDE' : 'an SME') +
-            '. Please use the ' +
+            '. Use the ' +
             (loggedInUser.role === 'fde' ? 'FDE' : 'SME') +
-            ' login.',
+            ' portal to continue.',
         )
         return
       }
@@ -94,250 +89,408 @@ export function LoginPage() {
   return (
     <Box
       sx={{
-        display: 'grid',
-        gridTemplateColumns: { xs: '1fr', md: '1.08fr 0.92fr' },
         minHeight: '100vh',
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', lg: '1.12fr 0.88fr' },
+        bgcolor: 'background.default',
       }}
     >
       <Box
         sx={{
           position: 'relative',
-          overflow: 'hidden',
-          bgcolor: 'primary.dark',
-          color: 'primary.contrastText',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'center',
-          px: { xs: 4, md: 10 },
-          py: { xs: 7, md: 10 },
+          px: { xs: 3, sm: 6, md: 8, xl: 10 },
+          py: { xs: 4, md: 6 },
+          minHeight: { xs: 'auto', lg: '100vh' },
+          overflow: 'hidden',
         }}
       >
-        {ringSizes.map((size) => (
-          <Box
-            key={size}
-            sx={{
-              position: 'absolute',
-              width: size,
-              height: size,
-              borderRadius: '50%',
-              border: '1px solid rgba(247, 243, 234, 0.13)',
-              top: '50%',
-              left: '-8%',
-              transform: 'translateY(-50%)',
-              pointerEvents: 'none',
-            }}
-          />
-        ))}
-        <Box sx={{ position: 'relative', maxWidth: 560 }}>
-          <Stack direction="row" spacing={1.25} sx={{ mb: 5, alignItems: 'center' }}>
-            <Stack
-              sx={{
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: 40,
-                height: 40,
-                borderRadius: 2,
-                bgcolor: 'secondary.main',
-                color: '#fff',
-              }}
-            >
-              <SensorsIcon />
-            </Stack>
-            <Stack spacing={0}>
+        <Stack
+          direction="row"
+          sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2 }}
+        >
+          <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
+            <SignalMark size={36} />
+            <Box>
               <Typography
-                variant="subtitle1"
-                sx={{ fontWeight: 750, letterSpacing: '-0.02em', lineHeight: 1.2 }}
+                sx={{
+                  fontFamily: fonts.serif,
+                  fontSize: 26,
+                  lineHeight: 0.9,
+                  letterSpacing: '-0.02em',
+                }}
               >
-                ExpertSignal
+                Expert
+                <Box component="span" sx={{ fontStyle: 'italic', color: 'primary.main' }}>
+                  Signal
+                </Box>
               </Typography>
-              <Typography variant="caption" sx={{ color: 'rgba(247, 243, 234, 0.65)' }}>
-                A field research instrument
-              </Typography>
-            </Stack>
+              <MonoLabel sx={{ fontSize: 8, letterSpacing: '0.2em', mt: 0.25 }}>
+                Field research instrument
+              </MonoLabel>
+            </Box>
           </Stack>
+          <MonoLabel sx={{ display: { xs: 'none', sm: 'inline-block' }, fontSize: 9 }}>
+            Field edition / vol. 01
+          </MonoLabel>
+        </Stack>
 
+        <Box sx={{ mt: { xs: 7, md: 10 }, maxWidth: 760 }}>
+          <MonoLabel color="secondary.main">Private expert interviews</MonoLabel>
           <Typography
             variant="h1"
-            sx={{ fontSize: { xs: 42, md: 60 }, lineHeight: 1.05, fontWeight: 540, mb: 3 }}
+            sx={{
+              fontSize: { xs: 52, sm: 72, md: 88, xl: 96 },
+              lineHeight: 0.9,
+              mt: 2,
+              maxWidth: '12ch',
+            }}
           >
-            The same process,{' '}
-            <Typography
-              component="span"
-              variant="inherit"
-              sx={{ fontStyle: 'italic', color: 'secondary.light' }}
-            >
-              honestly
-            </Typography>{' '}
-            described.
+            Every expert
+            <br />
+            hears a{' '}
+            <Box component="span" sx={{ fontStyle: 'italic', color: 'primary.main' }}>
+              different
+            </Box>
+            <br />
+            signal.
           </Typography>
           <Typography
             sx={{
-              color: 'rgba(247, 243, 234, 0.74)',
-              fontSize: 17,
-              lineHeight: 1.7,
-              maxWidth: '52ch',
+              mt: 3.5,
+              maxWidth: '56ch',
+              fontSize: { xs: 15.5, md: 17 },
+              lineHeight: 1.75,
+              color: 'text.secondary',
             }}
           >
             SMEs answer privately and independently instead of being talked over on a group call.
-            FDEs then see where experts genuinely agree — and where different experience leads to
+            FDEs then read where experts genuinely agree — and where different experience leads to
             different realities.
           </Typography>
 
-          <Stack spacing={0} sx={{ mt: 6 }}>
+          <Box sx={{ mt: 5, maxWidth: 700 }}>
+            <SignalTrace seed={11} height={52} color={colors.cobalt} />
+            <Box
+              sx={{
+                mt: 0.75,
+                pt: 1,
+                borderTop: '1px solid rgba(23,26,30,0.22)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: 2,
+                flexWrap: 'wrap',
+              }}
+            >
+              <MonoLabel sx={{ fontSize: 8.5 }}>01 / Capture privately</MonoLabel>
+              <MonoLabel sx={{ fontSize: 8.5 }}>02 / Segment by experience</MonoLabel>
+              <MonoLabel sx={{ fontSize: 8.5 }}>03 / Compare honestly</MonoLabel>
+            </Box>
+          </Box>
+
+          <Box sx={{ mt: 6, borderTop: '1px solid', borderColor: 'text.primary', maxWidth: 700 }}>
             {methodSteps.map((step, index) => (
-              <Stack
+              <Box
                 key={step.title}
-                direction="row"
-                spacing={2.5}
                 sx={{
-                  py: 2.5,
-                  borderTop: '1px solid rgba(247, 243, 234, 0.18)',
-                  ...(index === methodSteps.length - 1
-                    ? { borderBottom: '1px solid rgba(247, 243, 234, 0.18)' }
-                    : {}),
+                  display: 'grid',
+                  gridTemplateColumns: '34px 1fr',
+                  gap: { xs: 1.5, sm: 2.5 },
+                  py: 2.35,
+                  borderBottom: '1px solid',
+                  borderColor: 'divider',
                 }}
               >
                 <Typography
                   sx={{
-                    fontFamily: 'ui-monospace, monospace',
-                    fontSize: 13,
-                    color: 'secondary.light',
+                    fontFamily: fonts.mono,
+                    fontSize: 10,
+                    letterSpacing: '0.06em',
+                    color: 'text.secondary',
                     pt: 0.4,
                   }}
                 >
                   0{index + 1}
                 </Typography>
                 <Box>
-                  <Typography sx={{ fontWeight: 650, mb: 0.4 }}>{step.title}</Typography>
+                  <Typography sx={{ fontWeight: 600, fontSize: 15.5, lineHeight: 1.35 }}>
+                    {step.title}
+                  </Typography>
                   <Typography
-                    variant="body2"
-                    sx={{ color: 'rgba(247, 243, 234, 0.68)', lineHeight: 1.6 }}
+                    sx={{
+                      mt: 0.5,
+                      color: 'text.secondary',
+                      fontSize: 13.5,
+                      lineHeight: 1.7,
+                      maxWidth: '54ch',
+                    }}
                   >
                     {step.description}
                   </Typography>
                 </Box>
-              </Stack>
+              </Box>
             ))}
-          </Stack>
+          </Box>
         </Box>
+
+        <Box sx={{ flexGrow: 1 }} />
+        <MonoLabel sx={{ mt: { xs: 6, md: 8 }, fontSize: 8.5, letterSpacing: '0.14em' }}>
+          A field instrument for FDEs & SMEs · No group call required
+        </MonoLabel>
       </Box>
 
       <Box
-        component="main"
+        component="aside"
         sx={{
+          position: 'relative',
+          bgcolor: 'text.primary',
+          color: colors.bone,
           display: 'flex',
-          flexDirection: 'column',
+          alignItems: 'center',
           justifyContent: 'center',
-          px: { xs: 3, md: 8 },
-          py: { xs: 6, md: 8 },
-          bgcolor: 'background.default',
+          px: { xs: 2.5, sm: 5, md: 6 },
+          py: { xs: 7, md: 8 },
+          overflow: 'hidden',
         }}
       >
-        <Box sx={{ width: 'min(400px, 100%)', mx: 'auto' }}>
-          <Typography variant="h2" sx={{ fontSize: 34, fontWeight: 540, mb: 1 }}>
-            Sign in
-          </Typography>
-          <Typography color="text.secondary" sx={{ mb: 3.5 }}>
-            FDE and SME accounts are separate. Choose your portal to continue.
-          </Typography>
+        <Typography
+          aria-hidden
+          sx={{
+            position: 'absolute',
+            right: { xs: -20, md: -10 },
+            bottom: { xs: -70, md: -50 },
+            fontFamily: fonts.serif,
+            fontSize: { xs: 250, md: 340 },
+            lineHeight: 0.7,
+            color: 'transparent',
+            WebkitTextStroke: '1px rgba(241,235,221,0.09)',
+            pointerEvents: 'none',
+            userSelect: 'none',
+          }}
+        >
+          01
+        </Typography>
+        <MonoLabel
+          sx={{
+            position: 'absolute',
+            top: 40,
+            left: 22,
+            writingMode: 'vertical-rl',
+            transform: 'rotate(180deg)',
+            color: 'rgba(241,235,221,0.28)',
+            fontSize: 8.5,
+            display: { xs: 'none', lg: 'block' },
+          }}
+        >
+          Field station — private channel
+        </MonoLabel>
 
-          <ToggleButtonGroup
-            exclusive
-            fullWidth
-            value={portal}
-            onChange={(_event, nextPortal: Role | null) => {
-              if (nextPortal) selectPortal(nextPortal)
-            }}
-            aria-label="Portal"
-            sx={{ mb: 3 }}
+        <Box sx={{ position: 'relative', width: 'min(430px, 100%)', zIndex: 1 }}>
+          <Stack
+            direction="row"
+            sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2 }}
           >
-            <ToggleButton value="fde" sx={{ py: 1.4, gap: 1, textTransform: 'none' }}>
-              <EngineeringIcon fontSize="small" />
-              <Box sx={{ textAlign: 'left' }}>
-                <Typography variant="body2" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
-                  FDE
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  Requirement gathering
-                </Typography>
-              </Box>
-            </ToggleButton>
-            <ToggleButton value="sme" sx={{ py: 1.4, gap: 1, textTransform: 'none' }}>
-              <PsychologyIcon fontSize="small" />
-              <Box sx={{ textAlign: 'left' }}>
-                <Typography variant="body2" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
-                  SME
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  Subject matter expert
-                </Typography>
-              </Box>
-            </ToggleButton>
-          </ToggleButtonGroup>
+            <MonoLabel sx={{ color: 'rgba(241,235,221,0.5)' }}>Access / 02 portals</MonoLabel>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+              <Box sx={{ width: 6, height: 6, bgcolor: colors.vermilion }} />
+              <MonoLabel sx={{ color: 'rgba(241,235,221,0.5)', fontSize: 8.5 }}>Open</MonoLabel>
+            </Box>
+          </Stack>
+          <Typography
+            sx={{
+              fontFamily: fonts.serif,
+              fontSize: { xs: 44, md: 52 },
+              lineHeight: 0.95,
+              mt: 1.5,
+            }}
+          >
+            Sign in.
+          </Typography>
+          <Typography
+            sx={{ color: 'rgba(241,235,221,0.58)', mt: 1.25, fontSize: 13.5, lineHeight: 1.7 }}
+          >
+            FDE and SME accounts are separate. Choose the portal you were issued.
+          </Typography>
 
-          <Box component="form" onSubmit={handleSubmit} sx={{ display: 'grid', gap: 2 }}>
-            <TextField
-              label="Email"
-              type="email"
-              autoComplete="username"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <MailIcon fontSize="small" />
-                    </InputAdornment>
-                  ),
-                },
+          <Box sx={{ position: 'relative', mt: 3.5 }}>
+            <Box
+              aria-hidden
+              sx={{
+                position: 'absolute',
+                inset: 0,
+                transform: 'translate(9px, 9px)',
+                border: '1px solid rgba(241,235,221,0.42)',
               }}
             />
-            <TextField
-              label="Password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <LockIcon fontSize="small" />
-                    </InputAdornment>
-                  ),
-                },
+            <Box
+              sx={{
+                position: 'relative',
+                bgcolor: colors.paper,
+                color: 'text.primary',
+                border: '1px solid',
+                borderColor: 'text.primary',
+                p: { xs: 2.25, sm: 3 },
               }}
-            />
-            {error ? <Alert severity="error">{error}</Alert> : null}
-            <Button
-              type="submit"
-              variant="contained"
-              size="large"
-              endIcon={<ArrowForwardIcon />}
-              disabled={isSubmitting}
-              sx={{ py: 1.4 }}
             >
-              {isSubmitting
-                ? 'Signing in…'
-                : 'Sign in to ' + (portal === 'fde' ? 'FDE portal' : 'SME portal')}
-            </Button>
+              <Stamp
+                label="Demo access"
+                color={colors.vermilion}
+                rotate={-3}
+                sx={{ position: 'absolute', top: -10, right: 14, bgcolor: colors.paper }}
+              />
+
+              <Box
+                sx={{
+                  mt: 0.75,
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  border: '1px solid',
+                  borderColor: 'text.primary',
+                }}
+              >
+                {(Object.keys(portals) as Role[]).map((key, index) => {
+                  const item = portals[key]
+                  const Icon = item.icon
+                  const active = portal === key
+                  return (
+                    <Box
+                      key={key}
+                      component="button"
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => selectPortal(key)}
+                      sx={{
+                        all: 'unset',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1.1,
+                        p: 1.5,
+                        borderRight: index === 0 ? '1px solid' : 'none',
+                        borderColor: 'text.primary',
+                        bgcolor: active ? 'text.primary' : 'transparent',
+                        color: active ? 'background.paper' : 'text.primary',
+                        '&:hover': { bgcolor: active ? 'text.primary' : colors.paperDeep },
+                        '&:focus-visible': {
+                          outline: '2px solid',
+                          outlineColor: 'primary.main',
+                          outlineOffset: 2,
+                        },
+                      }}
+                    >
+                      <Icon sx={{ fontSize: 20 }} />
+                      <Box sx={{ textAlign: 'left', minWidth: 0 }}>
+                        <Typography sx={{ fontWeight: 700, fontSize: 14, lineHeight: 1.2 }}>
+                          {item.name}
+                        </Typography>
+                        <Typography
+                          sx={{
+                            fontFamily: fonts.mono,
+                            fontSize: 8,
+                            letterSpacing: '0.08em',
+                            textTransform: 'uppercase',
+                            opacity: 0.58,
+                            mt: 0.25,
+                          }}
+                        >
+                          {item.note}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  )
+                })}
+              </Box>
+
+              <Box
+                component="form"
+                onSubmit={handleSubmit}
+                sx={{ display: 'grid', gap: 2, mt: 2.5 }}
+              >
+                <TextField
+                  label="Email"
+                  type="email"
+                  size="small"
+                  autoComplete="username"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  required
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <MailIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                        </InputAdornment>
+                      ),
+                    },
+                  }}
+                />
+                <TextField
+                  label="Password"
+                  type="password"
+                  size="small"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  required
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <LockIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                        </InputAdornment>
+                      ),
+                    },
+                  }}
+                />
+                {error ? <Alert severity="error">{error}</Alert> : null}
+                <Button
+                  type="submit"
+                  variant="contained"
+                  size="large"
+                  endIcon={<ArrowForwardIcon />}
+                  disabled={isSubmitting}
+                  sx={{ mt: 0.5, justifyContent: 'space-between', px: 2.5 }}
+                >
+                  {isSubmitting
+                    ? 'Signing in…'
+                    : 'Enter ' + (portal === 'fde' ? 'FDE' : 'SME') + ' portal'}
+                </Button>
+              </Box>
+
+              <Box
+                sx={{
+                  mt: 2.5,
+                  pt: 1.75,
+                  borderTop: '1px solid',
+                  borderColor: 'divider',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  gap: 2,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <MonoLabel sx={{ fontSize: 8.5 }}>Iteration 01 / demo credentials</MonoLabel>
+                <MonoLabel sx={{ fontSize: 8.5, color: 'text.disabled' }}>
+                  Scoped token session
+                </MonoLabel>
+              </Box>
+            </Box>
           </Box>
 
           <Typography
-            variant="body2"
-            color="text.secondary"
             sx={{
-              mt: 3,
-              pt: 2.5,
-              borderTop: '1px solid',
-              borderColor: 'divider',
-              lineHeight: 1.65,
+              mt: 2.5,
+              fontFamily: fonts.mono,
+              fontSize: 9,
+              lineHeight: 1.8,
+              letterSpacing: '0.04em',
+              color: 'rgba(241,235,221,0.4)',
+              textTransform: 'uppercase',
             }}
           >
-            Iteration 1 demo account is pre-filled above. Real sign-up and password reset arrive in
-            a later iteration.
+            Demo credentials are pre-filled. Real sign-up and password reset arrive in a later
+            iteration.
           </Typography>
         </Box>
       </Box>
