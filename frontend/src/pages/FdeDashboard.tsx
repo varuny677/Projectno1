@@ -6,12 +6,24 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import InsightsIcon from '@mui/icons-material/Insights'
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt'
 import PublishIcon from '@mui/icons-material/Publish'
+import AccountTreeIcon from '@mui/icons-material/AccountTree'
+import ArticleIcon from '@mui/icons-material/Article'
+import CategoryIcon from '@mui/icons-material/Category'
+import CheckCircleIcon from '@mui/icons-material/CheckCircle'
+import ChevronRightIcon from '@mui/icons-material/ChevronRight'
+import DescriptionIcon from '@mui/icons-material/Description'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf'
+import SlideshowIcon from '@mui/icons-material/Slideshow'
+import TableChartIcon from '@mui/icons-material/TableChart'
 import {
   Alert,
+  Avatar,
   Box,
   Button,
   Chip,
   CircularProgress,
+  Collapse,
   Container,
   Divider,
   FormControl,
@@ -35,13 +47,43 @@ import { AppHeader } from '../components/AppHeader'
 import {
   createAssessment,
   fetchAssessments,
+  fetchAdoHierarchy,
+  fetchStoryDesign,
   fetchSummary,
   generateQuestionnaireDraft,
+  generateQuestionnaireFromStory,
   pingAi,
 } from '../lib/api'
-import type { Assessment, AssessmentStatus, AssessmentSummary, QuestionDraft } from '../types'
+import type {
+  AdoTreeNode,
+  Assessment,
+  AssessmentStatus,
+  AssessmentSummary,
+  QuestionDraft,
+  StoryDesign,
+} from '../types'
 
 const emptyQuestion: QuestionDraft = { type: 'statement', text: '', optionsText: '' }
+
+function getInitials(name: string): string {
+  return name
+    .split(' ')
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
+}
+
+// Icon per attachment type so the design packet reads at a glance.
+function fileIcon(fileName: string) {
+  const lower = fileName.toLowerCase()
+  if (lower.endsWith('.pdf')) return <PictureAsPdfIcon color="error" />
+  if (lower.endsWith('.xlsx') || lower.endsWith('.xlsm') || lower.endsWith('.csv'))
+    return <TableChartIcon color="success" />
+  if (lower.endsWith('.pptx') || lower.endsWith('.ppt')) return <SlideshowIcon color="warning" />
+  if (lower.endsWith('.md') || lower.endsWith('.txt')) return <ArticleIcon color="secondary" />
+  return <DescriptionIcon color="action" />
+}
 
 type SegmentView = 'overall' | 'experience' | 'ai'
 
@@ -63,6 +105,21 @@ export function FdeDashboard() {
   const [generateError, setGenerateError] = useState('')
   const [generateSuccess, setGenerateSuccess] = useState('')
   const [segmentView, setSegmentView] = useState<SegmentView>('overall')
+  const [adoSource, setAdoSource] = useState<'demo' | 'ado'>('demo')
+  const [epics, setEpics] = useState<AdoTreeNode[]>([])
+  const [expandedIds, setExpandedIds] = useState<string[]>([])
+  const [selectedStoryId, setSelectedStoryId] = useState('')
+  const [storyDesign, setStoryDesign] = useState<StoryDesign | null>(null)
+  const [isLoadingAdo, setIsLoadingAdo] = useState(true)
+  const [isLoadingDesign, setIsLoadingDesign] = useState(false)
+  const [adoError, setAdoError] = useState('')
+  const [adoSuccess, setAdoSuccess] = useState('')
+  const [isGeneratingFromStory, setIsGeneratingFromStory] = useState(false)
+  const [attachedStory, setAttachedStory] = useState<{
+    id: string
+    title: string
+    source: 'demo' | 'ado'
+  } | null>(null)
 
   const loadAssessments = useCallback(async () => {
     setIsLoading(true)
@@ -79,6 +136,91 @@ export function FdeDashboard() {
   useEffect(() => {
     void loadAssessments()
   }, [loadAssessments])
+
+  const loadAdoHierarchy = useCallback(async () => {
+    setIsLoadingAdo(true)
+    setAdoError('')
+    try {
+      const hierarchy = await fetchAdoHierarchy()
+      setAdoSource(hierarchy.source)
+      setEpics(hierarchy.epics)
+      setExpandedIds(hierarchy.epics.map((epic) => epic.id))
+    } catch (hierarchyError) {
+      setAdoError(
+        hierarchyError instanceof Error ? hierarchyError.message : 'Could not load ADO hierarchy',
+      )
+    } finally {
+      setIsLoadingAdo(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadAdoHierarchy()
+  }, [loadAdoHierarchy])
+
+  async function selectStory(id: string) {
+    setSelectedStoryId(id)
+    setAdoError('')
+    setAdoSuccess('')
+    setIsLoadingDesign(true)
+    try {
+      setStoryDesign(await fetchStoryDesign(id))
+    } catch (designError) {
+      setStoryDesign(null)
+      setAdoError(
+        designError instanceof Error ? designError.message : 'Could not fetch story design',
+      )
+    } finally {
+      setIsLoadingDesign(false)
+    }
+  }
+
+  // Generation uses the fetched story packet (fields + comments + extracted
+  // attachment text) as context. The draft still lands in the create form
+  // for review, and the story stays attached to the created questionnaire.
+  async function handleGenerateFromStory() {
+    if (!selectedStoryId) return
+    setAdoError('')
+    setAdoSuccess('')
+    setGenerateError('')
+    setGenerateSuccess('')
+    setIsGeneratingFromStory(true)
+    try {
+      const result = await generateQuestionnaireFromStory(selectedStoryId)
+      setTitle(result.draft.title)
+      setDescription(result.draft.description)
+      setQuestions(
+        result.draft.questions.map((question) => ({
+          type: question.type,
+          text: question.text,
+          optionsText: question.options.join(', '),
+        })),
+      )
+      setAttachedStory(result.story)
+      setGenerateSuccess(
+        'AI draft from story #' +
+          result.story.id +
+          ' loaded below (' +
+          result.model +
+          '). Review before creating.',
+      )
+      setAdoSuccess(
+        'Questionnaire draft generated from story "' +
+          result.story.title +
+          '" using ' +
+          result.attachmentsUsed.length +
+          ' attachment(s). Scroll to the create form, review, and publish.',
+      )
+    } catch (storyGenerateError) {
+      setAdoError(
+        storyGenerateError instanceof Error
+          ? storyGenerateError.message
+          : 'Could not generate from story',
+      )
+    } finally {
+      setIsGeneratingFromStory(false)
+    }
+  }
 
   async function openSummary(id: string) {
     setError('')
@@ -105,6 +247,13 @@ export function FdeDashboard() {
         title: title.trim(),
         description: description.trim(),
         status,
+        ...(attachedStory
+          ? {
+              adoStoryId: attachedStory.id,
+              adoStoryTitle: attachedStory.title,
+              adoSource: attachedStory.source,
+            }
+          : {}),
         questions: questions.map((question) => ({
           type: question.type,
           text: question.text.trim(),
@@ -179,6 +328,78 @@ export function FdeDashboard() {
     } finally {
       setIsGeneratingAi(false)
     }
+  }
+
+  function toggleExpanded(id: string) {
+    setExpandedIds((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+    )
+  }
+
+  function workItemIcon(type: AdoTreeNode['workItemType']) {
+    if (type === 'Epic') return <AccountTreeIcon fontSize="small" color="primary" />
+    if (type === 'Feature') return <CategoryIcon fontSize="small" color="secondary" />
+    return <DescriptionIcon fontSize="small" color="action" />
+  }
+
+  function renderTreeNode(node: AdoTreeNode, depth: number) {
+    const expanded = expandedIds.includes(node.id)
+    const isStory = node.workItemType === 'User Story'
+    const isSelected = isStory && selectedStoryId === node.id
+    return (
+      <Box key={node.id}>
+        <ListItemButton
+          selected={isSelected}
+          onClick={() => (isStory ? void selectStory(node.id) : toggleExpanded(node.id))}
+          sx={{
+            pl: 1 + depth * 2.5,
+            borderLeft: '4px solid',
+            borderColor: isSelected ? 'secondary.main' : 'transparent',
+            borderRadius: 1,
+            '&.Mui-selected': { bgcolor: '#f7e8da' },
+          }}
+        >
+          {node.children.length > 0 ? (
+            <IconButton
+              size="small"
+              edge="start"
+              aria-label={expanded ? 'Collapse' : 'Expand'}
+              onClick={(event) => {
+                event.stopPropagation()
+                toggleExpanded(node.id)
+              }}
+            >
+              {expanded ? (
+                <ExpandMoreIcon fontSize="small" />
+              ) : (
+                <ChevronRightIcon fontSize="small" />
+              )}
+            </IconButton>
+          ) : (
+            <Box sx={{ width: 28, flexShrink: 0 }} />
+          )}
+          {workItemIcon(node.workItemType)}
+          <ListItemText
+            primary={node.title}
+            slotProps={{ primary: { sx: { fontWeight: depth === 0 ? 700 : 600, fontSize: 14 } } }}
+            secondary={node.workItemType + ' · #' + node.id + ' · ' + node.state}
+            sx={{ ml: 1.25 }}
+          />
+          {isStory && attachedStory?.id === node.id ? (
+            <Chip
+              size="small"
+              color="success"
+              icon={<CheckCircleIcon />}
+              label="Attached"
+              sx={{ ml: 1 }}
+            />
+          ) : null}
+        </ListItemButton>
+        <Collapse in={expanded} timeout="auto" unmountOnExit>
+          <Box>{node.children.map((child) => renderTreeNode(child, depth + 1))}</Box>
+        </Collapse>
+      </Box>
+    )
   }
 
   const totalSubmissions = assessments.reduce(
@@ -612,6 +833,315 @@ export function FdeDashboard() {
               )}
             </Paper>
           </Box>
+
+          <Paper variant="outlined" sx={{ p: { xs: 3, md: 4 }, bgcolor: 'background.paper' }}>
+            <Stack
+              direction="row"
+              spacing={2}
+              sx={{ alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap' }}
+            >
+              <Box>
+                <Typography
+                  variant="overline"
+                  color="secondary.main"
+                  sx={{ fontWeight: 700, letterSpacing: '0.14em' }}
+                >
+                  Azure DevOps · Boards
+                </Typography>
+                <Typography variant="h6">Epic → Feature → User story</Typography>
+                <Typography
+                  color="text.secondary"
+                  sx={{ mt: 0.75, maxWidth: 680, lineHeight: 1.65 }}
+                >
+                  Attach a user story and its design is fetched for you — description, acceptance
+                  criteria, discussion comments, and the text extracted from its attachments.
+                  Generate the questionnaire from that packet, then review it in the form below.
+                </Typography>
+              </Box>
+              <Chip
+                label={adoSource === 'demo' ? 'Demo data' : 'Connected to ADO'}
+                color={adoSource === 'demo' ? 'warning' : 'success'}
+                variant="outlined"
+                sx={{ mt: 0.5 }}
+              />
+            </Stack>
+
+            {adoError ? (
+              <Alert severity="error" sx={{ mt: 2 }}>
+                {adoError}
+              </Alert>
+            ) : null}
+            {adoSuccess ? (
+              <Alert severity="success" sx={{ mt: 2 }}>
+                {adoSuccess}
+              </Alert>
+            ) : null}
+
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', lg: '0.92fr 1.08fr' },
+                gap: 3,
+                alignItems: 'start',
+                mt: 3,
+              }}
+            >
+              <Paper variant="outlined" sx={{ p: 2, bgcolor: '#fbf8f1' }}>
+                <Typography
+                  variant="subtitle2"
+                  color="text.secondary"
+                  sx={{ fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}
+                >
+                  Work item hierarchy
+                </Typography>
+                {isLoadingAdo ? (
+                  <Typography color="text.secondary" sx={{ mt: 2 }}>
+                    Loading hierarchy…
+                  </Typography>
+                ) : epics.length === 0 ? (
+                  <Typography color="text.secondary" sx={{ mt: 2 }}>
+                    No Epics found yet.
+                  </Typography>
+                ) : (
+                  <Box sx={{ mt: 1 }}>{epics.map((epic) => renderTreeNode(epic, 0))}</Box>
+                )}
+              </Paper>
+
+              <Box>
+                {isLoadingDesign ? (
+                  <Typography color="text.secondary">Fetching story design…</Typography>
+                ) : !storyDesign ? (
+                  <Stack spacing={1.5} sx={{ py: 3, alignItems: 'flex-start' }}>
+                    <AccountTreeIcon sx={{ fontSize: 42, color: 'divider' }} />
+                    <Typography variant="h6">No story attached yet</Typography>
+                    <Typography color="text.secondary" sx={{ lineHeight: 1.65, maxWidth: 520 }}>
+                      Expand an Epic and a Feature on the left, then select a user story. Its
+                      design, comments and attachment text will appear here.
+                    </Typography>
+                  </Stack>
+                ) : (
+                  <Stack spacing={2.5}>
+                    <Box>
+                      <Typography
+                        variant="overline"
+                        color="secondary.main"
+                        sx={{ fontWeight: 700, letterSpacing: '0.1em' }}
+                      >
+                        {[storyDesign.epicTitle, storyDesign.featureTitle]
+                          .filter(Boolean)
+                          .join(' → ')}
+                      </Typography>
+                      <Typography
+                        variant="h5"
+                        sx={{
+                          fontFamily: '"Fraunces", Georgia, serif',
+                          fontWeight: 560,
+                          lineHeight: 1.2,
+                          mt: 0.5,
+                        }}
+                      >
+                        {storyDesign.title}
+                      </Typography>
+                      <Stack direction="row" spacing={1} sx={{ mt: 1.25, flexWrap: 'wrap' }}>
+                        <Chip size="small" label={'Story #' + storyDesign.id} variant="outlined" />
+                        <Chip size="small" label={storyDesign.state} variant="outlined" />
+                        <Chip
+                          size="small"
+                          label={storyDesign.source === 'demo' ? 'Demo data' : 'Live from ADO'}
+                          color={storyDesign.source === 'demo' ? 'warning' : 'success'}
+                          variant="outlined"
+                        />
+                        {attachedStory?.id === storyDesign.id ? (
+                          <Chip
+                            size="small"
+                            color="success"
+                            icon={<CheckCircleIcon />}
+                            label="Attached to draft below"
+                          />
+                        ) : null}
+                      </Stack>
+                    </Box>
+
+                    {storyDesign.descriptionText ? (
+                      <Box>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>
+                          Description
+                        </Typography>
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          sx={{ lineHeight: 1.7, whiteSpace: 'pre-wrap' }}
+                        >
+                          {storyDesign.descriptionText}
+                        </Typography>
+                      </Box>
+                    ) : null}
+
+                    {storyDesign.acceptanceCriteriaText ? (
+                      <Box>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>
+                          Acceptance criteria
+                        </Typography>
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          sx={{ lineHeight: 1.7, whiteSpace: 'pre-wrap' }}
+                        >
+                          {storyDesign.acceptanceCriteriaText}
+                        </Typography>
+                      </Box>
+                    ) : null}
+
+                    <Box>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+                        Discussion ({storyDesign.comments.length})
+                      </Typography>
+                      {storyDesign.comments.length === 0 ? (
+                        <Typography variant="body2" color="text.secondary">
+                          No comments on this story.
+                        </Typography>
+                      ) : (
+                        <Stack spacing={1.25}>
+                          {storyDesign.comments.map((comment, commentIndex) => (
+                            <Paper
+                              key={commentIndex}
+                              variant="outlined"
+                              sx={{ p: 2, bgcolor: '#fbf8f1' }}
+                            >
+                              <Stack
+                                direction="row"
+                                spacing={1.5}
+                                sx={{ alignItems: 'flex-start' }}
+                              >
+                                <Avatar
+                                  sx={{
+                                    width: 32,
+                                    height: 32,
+                                    fontSize: 12,
+                                    fontWeight: 700,
+                                    bgcolor: 'primary.main',
+                                  }}
+                                >
+                                  {getInitials(comment.author)}
+                                </Avatar>
+                                <Box>
+                                  <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                                    {comment.author}{' '}
+                                    <Typography
+                                      component="span"
+                                      variant="caption"
+                                      color="text.secondary"
+                                    >
+                                      {comment.createdAt}
+                                    </Typography>
+                                  </Typography>
+                                  <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                    sx={{ lineHeight: 1.65, whiteSpace: 'pre-wrap', mt: 0.4 }}
+                                  >
+                                    {comment.text}
+                                  </Typography>
+                                </Box>
+                              </Stack>
+                            </Paper>
+                          ))}
+                        </Stack>
+                      )}
+                    </Box>
+
+                    <Box>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+                        Attachments ({storyDesign.attachments.length})
+                      </Typography>
+                      {storyDesign.attachments.length === 0 ? (
+                        <Typography variant="body2" color="text.secondary">
+                          No files attached to this story.
+                        </Typography>
+                      ) : (
+                        <Stack spacing={1.5}>
+                          {storyDesign.attachments.map((attachment) => (
+                            <Paper
+                              key={attachment.id}
+                              variant="outlined"
+                              sx={{ p: 2, bgcolor: 'background.paper' }}
+                            >
+                              <Stack
+                                direction="row"
+                                spacing={1.5}
+                                sx={{ alignItems: 'flex-start' }}
+                              >
+                                {fileIcon(attachment.fileName)}
+                                <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+                                  <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                                    {attachment.fileName}{' '}
+                                    <Typography
+                                      component="span"
+                                      variant="caption"
+                                      color="text.secondary"
+                                    >
+                                      {Math.max(1, Math.round(attachment.sizeBytes / 1024))} KB
+                                      {attachment.truncated ? ' · text truncated' : ''}
+                                    </Typography>
+                                  </Typography>
+                                  {attachment.note ? (
+                                    <Typography variant="caption" color="warning.main">
+                                      {attachment.note}
+                                    </Typography>
+                                  ) : null}
+                                  {attachment.extractedText ? (
+                                    <Typography
+                                      component="pre"
+                                      variant="body2"
+                                      sx={{
+                                        whiteSpace: 'pre-wrap',
+                                        fontFamily: 'inherit',
+                                        fontSize: 12.5,
+                                        lineHeight: 1.6,
+                                        maxHeight: 170,
+                                        overflow: 'auto',
+                                        bgcolor: '#f7f3ea',
+                                        borderRadius: 1.5,
+                                        p: 1.5,
+                                        mt: 1,
+                                      }}
+                                    >
+                                      {attachment.extractedText}
+                                    </Typography>
+                                  ) : null}
+                                </Box>
+                              </Stack>
+                            </Paper>
+                          ))}
+                        </Stack>
+                      )}
+                    </Box>
+
+                    <Box>
+                      <Button
+                        variant="contained"
+                        color="secondary"
+                        size="large"
+                        startIcon={
+                          isGeneratingFromStory ? (
+                            <CircularProgress size={18} color="inherit" />
+                          ) : (
+                            <AutoAwesomeIcon />
+                          )
+                        }
+                        onClick={() => void handleGenerateFromStory()}
+                        disabled={isGeneratingFromStory}
+                      >
+                        {isGeneratingFromStory
+                          ? 'Generating from story…'
+                          : 'Generate questionnaire from this story'}
+                      </Button>
+                    </Box>
+                  </Stack>
+                )}
+              </Box>
+            </Box>
+          </Paper>
 
           <Paper variant="outlined" sx={{ p: { xs: 3, md: 4 }, bgcolor: 'background.paper' }}>
             <Stack spacing={0.75}>

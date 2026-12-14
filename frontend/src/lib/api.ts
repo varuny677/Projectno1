@@ -1,8 +1,10 @@
 import type {
+  AdoHierarchyResponse,
   Assessment,
   AssessmentSummary,
   CreateAssessmentInput,
   GeneratedQuestionnaireDraft,
+  StoryDesign,
   PublicUser,
   Role,
 } from '../types'
@@ -102,4 +104,25 @@ export async function generateQuestionnaireDraft(
 
 export function dashboardPathForRole(role: Role): string {
   return role === 'fde' ? '/fde' : '/sme'
+}
+
+export async function fetchAdoHierarchy(): Promise<AdoHierarchyResponse> {
+  return request<AdoHierarchyResponse>('/api/ado/hierarchy')
+}
+
+export async function fetchStoryDesign(id: string): Promise<StoryDesign> {
+  const data = await request<{ design: StoryDesign }>('/api/ado/stories/' + id + '/design')
+  return data.design
+}
+
+export async function generateQuestionnaireFromStory(id: string): Promise<{
+  draft: GeneratedQuestionnaireDraft
+  model: string
+  story: { id: string; title: string; source: 'demo' | 'ado' }
+  attachmentsUsed: string[]
+}> {
+  return request('/api/ado/stories/' + id + '/generate-questionnaire', {
+    method: 'POST',
+    body: JSON.stringify({}),
+  })
 }

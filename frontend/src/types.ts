@@ -26,6 +26,9 @@ export interface Assessment {
   description: string
   status: AssessmentStatus
   createdBy: string
+  adoStoryId: string | null
+  adoStoryTitle: string | null
+  adoSource: string | null
   questions: Question[]
   createdAt: string
   questionCount: number
@@ -44,6 +47,9 @@ export interface CreateAssessmentInput {
   description: string
   status: AssessmentStatus
   questions: { type: QuestionType; text: string; options?: string[] }[]
+  adoStoryId?: string
+  adoStoryTitle?: string
+  adoSource?: 'demo' | 'ado'
 }
 
 export interface SegmentSummary {
@@ -81,4 +87,49 @@ export interface AssessmentSummary {
     aiToolExperience: AiToolExperience
     submittedAt: string
   }[]
+}
+
+export type AdoWorkItemType = 'Epic' | 'Feature' | 'User Story'
+
+export interface AdoTreeNode {
+  id: string
+  workItemType: AdoWorkItemType
+  title: string
+  state: string
+  parentId: string | null
+  children: AdoTreeNode[]
+}
+
+export interface StoryComment {
+  author: string
+  text: string
+  createdAt: string
+}
+
+export interface StoryAttachment {
+  id: string
+  fileName: string
+  sizeBytes: number
+  extractedText: string
+  truncated: boolean
+  note?: string
+}
+
+export interface StoryDesign {
+  source: 'demo' | 'ado'
+  id: string
+  title: string
+  workItemType: AdoWorkItemType
+  state: string
+  epicTitle: string | null
+  featureTitle: string | null
+  descriptionText: string
+  acceptanceCriteriaText: string
+  comments: StoryComment[]
+  attachments: StoryAttachment[]
+}
+
+export interface AdoHierarchyResponse {
+  source: 'demo' | 'ado'
+  epics: AdoTreeNode[]
 }

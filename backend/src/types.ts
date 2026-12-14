@@ -30,6 +30,9 @@ export interface Assessment {
   description: string
   status: AssessmentStatus
   createdBy: string
+  adoStoryId: string | null
+  adoStoryTitle: string | null
+  adoSource: string | null
   questions: Question[]
   createdAt: string
 }

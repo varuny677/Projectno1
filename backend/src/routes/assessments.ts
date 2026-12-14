@@ -33,6 +33,9 @@ const createAssessmentSchema = z.object({
   description: z.string().trim().min(1),
   status: z.enum(['draft', 'published']).default('draft'),
   questions: z.array(questionSchema).min(1).max(20),
+  adoStoryId: z.string().trim().max(64).optional(),
+  adoStoryTitle: z.string().trim().max(300).optional(),
+  adoSource: z.enum(['demo', 'ado']).optional(),
 })
 
 const submitSchema = z.object({

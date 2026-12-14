@@ -55,3 +55,18 @@ db.exec(
     ');',
   ].join('\n'),
 )
+
+// Additive migration for databases created before ADO story linkage existed.
+const assessmentColumnRows = db.prepare('PRAGMA table_info(assessments)').all() as {
+  name: string
+}[]
+const assessmentColumnNames = new Set(assessmentColumnRows.map((row) => row.name))
+if (!assessmentColumnNames.has('ado_story_id')) {
+  db.exec('ALTER TABLE assessments ADD COLUMN ado_story_id TEXT')
+}
+if (!assessmentColumnNames.has('ado_story_title')) {
+  db.exec('ALTER TABLE assessments ADD COLUMN ado_story_title TEXT')
+}
+if (!assessmentColumnNames.has('ado_source')) {
+  db.exec('ALTER TABLE assessments ADD COLUMN ado_source TEXT')
+}

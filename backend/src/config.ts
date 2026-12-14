@@ -10,6 +10,14 @@ export const config = {
   jwtSecret: process.env.JWT_SECRET ?? 'project1-dev-secret-change-me-in-production',
   corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
   databasePath: process.env.DATABASE_PATH ?? path.resolve(__dirname, '../data/project1.sqlite'),
+  ado: {
+    baseUrl: (process.env.ADO_BASE_URL ?? 'https://dev.azure.com').replace(/\/$/, ''),
+    organization: process.env.ADO_ORGANIZATION ?? '',
+    project: process.env.ADO_PROJECT ?? '',
+    pat: process.env.ADO_PAT ?? '',
+    apiVersion: process.env.ADO_API_VERSION ?? '7.1',
+    attachmentMaxChars: Number(process.env.ADO_ATTACHMENT_MAX_CHARS ?? 12000),
+  },
   openRouter: {
     apiKey: process.env.OPENROUTER_API_KEY ?? '',
     baseUrl: (process.env.OPENROUTER_BASE_URL ?? 'https://openrouter.ai/api/v1').replace(/\/$/, ''),

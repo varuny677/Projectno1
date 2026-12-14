@@ -5,6 +5,7 @@ import { ZodError } from 'zod'
 import { config } from './config'
 import { HttpError } from './errors'
 import { aiRouter } from './routes/ai'
+import { adoRouter } from './routes/ado'
 import { assessmentsRouter } from './routes/assessments'
 import { authRouter } from './routes/auth'
 import type { NextFunction, Request, Response } from 'express'
@@ -21,6 +22,7 @@ export function createApp() {
   app.use('/api/auth', authRouter)
   app.use('/api/assessments', assessmentsRouter)
   app.use('/api/ai', aiRouter)
+  app.use('/api/ado', adoRouter)
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Route not found' })

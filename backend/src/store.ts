@@ -32,6 +32,9 @@ interface AssessmentRow {
   description: string
   status: AssessmentStatus
   created_by: string
+  ado_story_id: string | null
+  ado_story_title: string | null
+  ado_source: string | null
   created_at: string
 }
 
@@ -53,6 +56,9 @@ export interface CreateAssessmentInput {
   description: string
   status: AssessmentStatus
   questions: CreateQuestionInput[]
+  adoStoryId?: string
+  adoStoryTitle?: string
+  adoSource?: 'demo' | 'ado'
 }
 
 function toStoredUser(row: UserRow): StoredUser {
@@ -110,6 +116,9 @@ function toAssessment(row: AssessmentRow): Assessment {
     description: row.description,
     status: row.status,
     createdBy: row.created_by,
+    adoStoryId: row.ado_story_id,
+    adoStoryTitle: row.ado_story_title,
+    adoSource: row.ado_source,
     questions: listQuestions(row.id),
     createdAt: row.created_at,
   }
@@ -159,13 +168,22 @@ export function getAssessmentSummaryItem(
 export function createAssessment(input: CreateAssessmentInput, createdBy: string): Assessment {
   const id = crypto.randomUUID()
   const insertAssessment = db.prepare(
-    'INSERT INTO assessments (id, title, description, status, created_by) VALUES (?, ?, ?, ?, ?)',
+    'INSERT INTO assessments (id, title, description, status, created_by, ado_story_id, ado_story_title, ado_source) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
   )
   const insertQuestion = db.prepare(
     'INSERT INTO questions (id, assessment_id, type, text, options_json, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
   )
   db.transaction(() => {
-    insertAssessment.run(id, input.title, input.description, input.status, createdBy)
+    insertAssessment.run(
+      id,
+      input.title,
+      input.description,
+      input.status,
+      createdBy,
+      input.adoStoryId ?? null,
+      input.adoStoryTitle ?? null,
+      input.adoSource ?? null,
+    )
     input.questions.forEach((question, index) => {
       insertQuestion.run(
         crypto.randomUUID(),
